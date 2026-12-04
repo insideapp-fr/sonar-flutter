@@ -21,6 +21,7 @@ import fr.insideapp.sonarqube.dart.lang.Dart;
 import fr.insideapp.sonarqube.dart.lang.PubSpec;
 import fr.insideapp.sonarqube.dart.lang.PubSpecParser;
 import fr.insideapp.sonarqube.dart.lang.issues.dartanalyzer.executable.AnalyzerExecutable;
+import fr.insideapp.sonarqube.dart.lang.issues.riverpod.RiverpodLintRulesDefinition;
 import org.sonar.api.batch.fs.FilePredicate;
 import org.sonar.api.batch.fs.InputFile;
 import org.sonar.api.batch.fs.InputFile.Type;
@@ -100,6 +101,17 @@ public class DartAnalyzerSensor implements Sensor {
         }
     }
 
+    /**
+     * Analyzer plugins (e.g. riverpod_lint) report their diagnostics in the same
+     * output as the built-in lints, so the repository is resolved from the code.
+     */
+    static RuleKey ruleKeyFor(String ruleId) {
+        final String key = ruleId.toLowerCase(Locale.ROOT);
+        final String repository = RiverpodLintRulesDefinition.isRiverpodLintRule(key)
+                ? RiverpodLintRulesDefinition.REPOSITORY_KEY : DartAnalyzerRulesDefinition.REPOSITORY_KEY;
+        return RuleKey.of(repository, key);
+    }
+
     private void recordIssues(SensorContext sensorContext, List<DartAnalyzerReportIssue> issues) {
         issues.forEach(issue -> {
             File file = sensorContext.fileSystem().resolvePath(issue.getFilePath());
@@ -111,7 +123,7 @@ public class DartAnalyzerSensor implements Sensor {
             } else {
                 final InputFile inputFile = Objects.requireNonNull(sensorContext.fileSystem().inputFile(fp));
                 final org.sonar.api.batch.sensor.issue.NewIssue newIssue = sensorContext.newIssue()
-                        .forRule(RuleKey.of(DartAnalyzerRulesDefinition.REPOSITORY_KEY, issue.getRuleId().toLowerCase(Locale.ROOT)));
+                        .forRule(ruleKeyFor(issue.getRuleId()));
                 newIssue.at(issue.toNewIssueLocationFor(newIssue, inputFile))
                         .save();
             }

@@ -26,6 +26,7 @@ import fr.insideapp.sonarqube.dart.lang.issues.dartanalyzer.executable.AnalyzerE
 import fr.insideapp.sonarqube.dart.lang.issues.dartanalyzer.AnalyzerOutput;
 import fr.insideapp.sonarqube.dart.lang.issues.dartanalyzer.DartAnalyzerRulesDefinition;
 import fr.insideapp.sonarqube.dart.lang.issues.dartanalyzer.DartAnalyzerSensor;
+import fr.insideapp.sonarqube.dart.lang.issues.riverpod.RiverpodLintRulesDefinition;
 import fr.insideapp.sonarqube.dart.lang.issues.security.DartSecurityRulesDefinition;
 import fr.insideapp.sonarqube.dart.lang.issues.security.DartSecuritySensor;
 import fr.insideapp.sonarqube.flutter.coverage.FlutterCoverageSensor;
@@ -71,6 +72,9 @@ public class FlutterPlugin implements Plugin {
 
         // dartanalyzer Sensor
         context.addExtensions(DartAnalyzerSensor.class, DartAnalyzerRulesDefinition.class);
+
+        // riverpod_lint analyzer plugin rules (reported through the analyzer output)
+        context.addExtension(RiverpodLintRulesDefinition.class);
 
         // Security hotspots (plugin-native, independent from dartanalyzer)
         context.addExtensions(DartSecuritySensor.class, DartSecurityRulesDefinition.class);

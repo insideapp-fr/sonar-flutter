@@ -44,4 +44,14 @@ public class DartProfileTest {
                 DartSecurityRulesDefinition.REPOSITORY_KEY, DartSecurityScanner.BAD_CERTIFICATE_TRUST)))
                 .isNotNull();
     }
+
+    @Test
+    public void profileActivatesRiverpodLintRules() {
+        BuiltInQualityProfilesDefinition.Context context = new BuiltInQualityProfilesDefinition.Context();
+        new DartProfile().define(context);
+
+        BuiltInQualityProfilesDefinition.BuiltInQualityProfile profile = context.profile("dart", "dartanalyzer");
+        assertThat(profile.rule(org.sonar.api.rule.RuleKey.of("riverpod_lint", "provider_dependencies"))).isNotNull();
+        assertThat(profile.rule(org.sonar.api.rule.RuleKey.of("dartanalyzer", "always_declare_return_types"))).isNotNull();
+    }
 }
