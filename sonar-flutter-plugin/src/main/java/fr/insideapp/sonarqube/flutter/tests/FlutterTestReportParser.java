@@ -59,69 +59,75 @@ public class FlutterTestReportParser {
 
         while (scanner.hasNextLine()) {
             final String line = scanner.nextLine();
-            if (!line.matches("^\\{.*}$")) {
+            if (line.matches("^\\{.*}$")) {
+                parseLine(results, line);
+            } else {
                 LOGGER.debug("Skipping line as it does not match expected pattern: {}", line);
-                continue;
             }
-
-            final JSONObject obj = (JSONObject) JSONValue.parse(line);
-            if (!obj.containsKey("type")) {
-                LOGGER.debug("Skipping line as it does not contain a type: {}", line);
-                continue;
-            }
-
-            switch ((String) obj.get("type")) {
-                case "suite":
-                    JSONObject suiteObj = (JSONObject) obj.get("suite");
-                    FlutterUnitTestSuite suite = new FlutterUnitTestSuite();
-                    suite.setId((Long) suiteObj.get("id"));
-                    suite.setPath((String) suiteObj.get("path"));
-                    results.add(suite);
-                    continue;
-                case "testStart":
-                    JSONObject testObj = (JSONObject) obj.get("test");
-                    FlutterUnitTest testResult = new FlutterUnitTest();
-                    testResult.setName((String) testObj.get("name"));
-                    testResult.setId((Long) testObj.get("id"));
-                    testResult.setStartTime((Long) obj.get("time"));
-
-                    results.stream()
-                            .filter(s -> s.getId().equals(testObj.get("suiteID")))
-                            .findFirst()
-                            .ifPresent(s -> s.getTests().add(testResult));
-                    continue;
-                case "testDone":
-                    results.stream()
-                            .flatMap(s -> s.getTests().stream())
-                            .filter(t -> t.getId().equals(obj.get("testID")))
-                            .findFirst()
-                            .ifPresent(test -> {
-                                test.setHidden((boolean) obj.get("hidden"));
-                                test.setResult((String) obj.get("result"));
-                                test.setEndTime((Long) obj.get("time"));
-                                test.setSkipped((Boolean) obj.get("skipped"));
-                            });
-                    continue;
-                case "error":
-                    // TODO this probably needs to be handled
-                    // An ErrorEvent indicates that a test encountered an uncaught error.
-                    // Note that this may happen even after the test has completed,
-                    // in which case it should be considered to have failed.
-                    // If a test is asynchronous, it may encounter multiple errors,
-                    // which will result in multiple ErrorEvents.
-                    continue;
-                case "start":
-                case "allSuites":
-                case "debug":
-                case "group":
-                case "print":
-                case "done":
-                default:
-                    // these are ignored for now
-            }
-
-
         }
         return results;
+    }
+
+    private static void parseLine(List<FlutterUnitTestSuite> results, String line) {
+        final JSONObject obj = (JSONObject) JSONValue.parse(line);
+        if (!obj.containsKey("type")) {
+            LOGGER.debug("Skipping line as it does not contain a type: {}", line);
+            return;
+        }
+
+        String type = (String) obj.get("type");
+        if ("suite".equals(type)) {
+            addSuite(results, obj);
+        } else if ("testStart".equals(type)) {
+            addTestStart(results, obj);
+        } else if ("testDone".equals(type)) {
+            updateTestDone(results, obj);
+        } else if ("error".equals(type)) {
+            markTestAsFailed(results, obj);
+        }
+    }
+
+    private static void addSuite(List<FlutterUnitTestSuite> results, JSONObject obj) {
+        JSONObject suiteObj = (JSONObject) obj.get("suite");
+        FlutterUnitTestSuite suite = new FlutterUnitTestSuite();
+        suite.setId((Long) suiteObj.get("id"));
+        suite.setPath((String) suiteObj.get("path"));
+        results.add(suite);
+    }
+
+    private static void addTestStart(List<FlutterUnitTestSuite> results, JSONObject obj) {
+        JSONObject testObj = (JSONObject) obj.get("test");
+        FlutterUnitTest testResult = new FlutterUnitTest();
+        testResult.setName((String) testObj.get("name"));
+        testResult.setId((Long) testObj.get("id"));
+        testResult.setStartTime((Long) obj.get("time"));
+
+        results.stream()
+                .filter(s -> s.getId().equals(testObj.get("suiteID")))
+                .findFirst()
+                .ifPresent(s -> s.getTests().add(testResult));
+    }
+
+    private static void updateTestDone(List<FlutterUnitTestSuite> results, JSONObject obj) {
+        results.stream()
+                .flatMap(s -> s.getTests().stream())
+                .filter(t -> t.getId().equals(obj.get("testID")))
+                .findFirst()
+                .ifPresent(test -> {
+                    test.setHidden((boolean) obj.get("hidden"));
+                    if (!FlutterUnitTest.STATUS_FAILURE.equals(test.getResult())) {
+                        test.setResult((String) obj.get("result"));
+                    }
+                    test.setEndTime((Long) obj.get("time"));
+                    test.setSkipped((Boolean) obj.get("skipped"));
+                });
+    }
+
+    private static void markTestAsFailed(List<FlutterUnitTestSuite> results, JSONObject obj) {
+        results.stream()
+                .flatMap(s -> s.getTests().stream())
+                .filter(t -> t.getId().equals(obj.get("testID")))
+                .findFirst()
+                .ifPresent(test -> test.setResult(FlutterUnitTest.STATUS_FAILURE));
     }
 }
