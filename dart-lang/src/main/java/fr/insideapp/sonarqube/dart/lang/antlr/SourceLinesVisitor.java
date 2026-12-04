@@ -19,11 +19,13 @@ package fr.insideapp.sonarqube.dart.lang.antlr;
 
 import fr.insideapp.sonarqube.dart.lang.SourceLine;
 import fr.insideapp.sonarqube.dart.lang.antlr.generated.Dart2Parser;
+import org.antlr.v4.runtime.Recognizer;
 import org.antlr.v4.runtime.Token;
 import org.antlr.v4.runtime.tree.ParseTree;
 import org.sonar.api.batch.fs.InputFile;
 import org.sonar.api.batch.sensor.SensorContext;
 import org.sonar.api.measures.CoreMetrics;
+import org.sonar.api.measures.Metric;
 import org.sonar.api.utils.log.Logger;
 import org.sonar.api.utils.log.Loggers;
 
@@ -54,68 +56,79 @@ public class SourceLinesVisitor implements ParseTreeItemVisitor {
             final int[] total = new int[lines.length];
             final InputFile file = antlrContext.getFile();
 
-            for (final Token token : allTokens) {
-                int startLine = token.getLine();
-                int[] endLines = getLineAndColumn(lines, token.getStopIndex());
-                boolean isCommentOrEOF = token.getType() == Dart2Parser.EOF || token.getType() == Dart2Parser.SINGLE_LINE_COMMENT
-                        || token.getType() == Dart2Parser.MULTI_LINE_COMMENT;
-                if (endLines.length == 0 || token.getStartIndex() >= token.getStopIndex() || isCommentOrEOF) {
-                    continue;
-                }
-                for (int i = startLine - 1; i < endLines[0]; i++) {
-                    total[i] = 1; // Line of code
-                }
-
-            }
-
-            for (final Token token : allTokens) {
-                int startLine = token.getLine();
-                int[] endLines = getLineAndColumn(lines, token.getStopIndex());
-                if (token.getType() == Dart2Parser.EOF || endLines.length == 0
-                        || token.getStartIndex() >= token.getStopIndex()) {
-                    continue;
-                }
-                if (token.getType() == Dart2Parser.SINGLE_LINE_COMMENT || token.getType() == Dart2Parser.MULTI_LINE_COMMENT) {
-                    for (int i = startLine - 1; i < endLines[0]; i++) {
-                        if (total[i] == 0) {
-                            total[i] = 2; // Comment
-                        }
-
-                    }
-                }
-
-            }
-            int comments = 0;
-            int locs = 0;
-            for (final int lineType : total) {
-                if (lineType == 1) {
-                    locs++;
-                    continue;
-                }
-                if (lineType == 2) {
-                    comments++;
-                }
-            }
+            markCodeLines(allTokens, lines, total);
+            markCommentLines(allTokens, lines, total);
+            final int[] counts = countLines(total);
 
             synchronized (SourceLinesVisitor.class) {
-
-                try {
-                    context.<Integer>newMeasure().on(file).forMetric(CoreMetrics.NCLOC).withValue(locs).save();
-                } catch (final Throwable e) {
-                    LOGGER.warn(String.format("Unexpected adding nloc measures on file %s", file.key()), e);
-                }
-
-                try {
-                    context.<Integer>newMeasure().on(file).forMetric(CoreMetrics.COMMENT_LINES)
-                            .withValue(comments).save();
-                } catch (final Throwable e) {
-                    LOGGER.warn(String.format("Unexpected error while adding comment_lines measures on file %s",
-                            file.key()), e);
-                }
+                saveMeasure(context, file, CoreMetrics.NCLOC, counts[0],
+                        String.format("Unexpected adding nloc measures on file %s", file.key()));
+                saveMeasure(context, file, CoreMetrics.COMMENT_LINES, counts[1],
+                        String.format("Unexpected error while adding comment_lines measures on file %s", file.key()));
             }
 
-        } catch (Throwable e) {
+        } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
+        }
+    }
+
+    private static void markCodeLines(final Token[] tokens, final SourceLine[] lines, final int[] total) {
+        for (final Token token : tokens) {
+            final int[] endLines = getLineAndColumn(lines, token.getStopIndex());
+            if (isInvalidToken(token, endLines) || isComment(token)) {
+                continue;
+            }
+            markLines(token, endLines[0], total, 1);
+        }
+    }
+
+    private static void markCommentLines(final Token[] tokens, final SourceLine[] lines, final int[] total) {
+        for (final Token token : tokens) {
+            final int[] endLines = getLineAndColumn(lines, token.getStopIndex());
+            if (isInvalidToken(token, endLines) || !isComment(token)) {
+                continue;
+            }
+            markLines(token, endLines[0], total, 2);
+        }
+    }
+
+    private static boolean isInvalidToken(final Token token, final int[] endLines) {
+        return token.getType() == Recognizer.EOF || endLines.length == 0
+                || token.getStartIndex() >= token.getStopIndex();
+    }
+
+    private static boolean isComment(final Token token) {
+        return token.getType() == Dart2Parser.SINGLE_LINE_COMMENT
+                || token.getType() == Dart2Parser.MULTI_LINE_COMMENT;
+    }
+
+    private static void markLines(final Token token, final int endLine, final int[] total, final int lineType) {
+        for (int i = token.getLine() - 1; i < endLine; i++) {
+            if (lineType == 1 || total[i] == 0) {
+                total[i] = lineType;
+            }
+        }
+    }
+
+    private static int[] countLines(final int[] total) {
+        int locs = 0;
+        int comments = 0;
+        for (final int lineType : total) {
+            if (lineType == 1) {
+                locs++;
+            } else if (lineType == 2) {
+                comments++;
+            }
+        }
+        return new int[] { locs, comments };
+    }
+
+    private static void saveMeasure(final SensorContext context, final InputFile file,
+                                    final Metric<Integer> metric, final int value, final String message) {
+        try {
+            context.<Integer>newMeasure().on(file).forMetric(metric).withValue(value).save();
+        } catch (final Exception e) {
+            LOGGER.warn(message, e);
         }
     }
 }

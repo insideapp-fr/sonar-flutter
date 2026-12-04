@@ -29,14 +29,15 @@ public class FlutterAnalyzerReportParser implements DartAnalyzerReportParser {
         List<DartAnalyzerReportIssue> issues = new ArrayList<>();
 
         String[] lines = input.split(System.getProperty("line.separator"));
-        Pattern pattern = Pattern.compile("(hint|lint|info|warning|error)(.*)([-•])(.*)([-•])(.*):(.*):(.*)([-•])(.*)");
+        // The negative lookaheads preserve paths/messages containing separators from Flutter output.
+        Pattern pattern = Pattern.compile("(hint|lint|info|warning|error) [-•] ((?:(?! [-•] )[^\\r\\n])*) [-•] ((?:(?!:\\d+:)[^\\r\\n])*)\\:(\\d+):\\d+ [-•] ([^\\r\\n]*)"); // NOSONAR
         for (int i = 0; i < lines.length; i++) {
             Matcher matcher = pattern.matcher(lines[i]);
             while (matcher.find()) {
-                String filePath = matcher.group(6).trim();
-                int lineNum = Integer.parseInt(matcher.group(7).trim());
-                String message = matcher.group(4).trim();
-                String ruleId = matcher.group(10).trim();
+                String filePath = matcher.group(3).trim();
+                int lineNum = Integer.parseInt(matcher.group(4).trim());
+                String message = matcher.group(2).trim();
+                String ruleId = matcher.group(5).trim();
 
                 issues.add(new DartAnalyzerReportIssue(ruleId, message, filePath, lineNum));
             }

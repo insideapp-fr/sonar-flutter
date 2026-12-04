@@ -1,10 +1,10 @@
 ![CI](https://github.com/insideapp-fr/sonar-flutter/workflows/CI/badge.svg)
 
-[![Technical Debt](https://sonarcloud.io/api/project_badges/measure?project=insideapp-oss_sonar-flutter&metric=sqale_index)](https://sonarcloud.io/summary/new_code?id=insideapp-oss_sonar-flutter)
-[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=insideapp-oss_sonar-flutter&metric=coverage)](https://sonarcloud.io/summary/new_code?id=insideapp-oss_sonar-flutter)
-[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=insideapp-oss_sonar-flutter&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=insideapp-oss_sonar-flutter)
-[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=insideapp-oss_sonar-flutter&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=insideapp-oss_sonar-flutter)
-[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=insideapp-oss_sonar-flutter&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=insideapp-oss_sonar-flutter)
+[![Technical Debt](https://sonarcloud.io/api/project_badges/measure?project=insideapp-fr_sonar-flutter&metric=sqale_index)](https://sonarcloud.io/summary/new_code?id=insideapp-fr_sonar-flutter)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=insideapp-fr_sonar-flutter&metric=coverage)](https://sonarcloud.io/summary/new_code?id=insideapp-fr_sonar-flutter)
+[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=insideapp-fr_sonar-flutter&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=insideapp-fr_sonar-flutter)
+[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=insideapp-fr_sonar-flutter&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=insideapp-fr_sonar-flutter)
+[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=insideapp-fr_sonar-flutter&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=insideapp-fr_sonar-flutter)
 
 
 # SonarQube plugin for Flutter / Dart
@@ -17,16 +17,54 @@ A plugin to enable analysis of Dart and Flutter projects into SonarQube.
 
 ## Features
 
-| Feature    | Supported                                                       |
-|------------|-----------------------------------------------------------------|
-| Size       | YES                                                             |
-| Issues     | YES ([dartanalyzer](https://dart.dev/tools/dartanalyzer) rules) |
-| Tests      | YES                                                             |
-| Coverage   | YES                                                             |
-| Complexity | YES                                                             |
-| Syntax     | YES                                                             |
+| Feature    | Supported                                                                          |
+|------------|------------------------------------------------------------------------------------|
+| Size       | YES (lines, classes, functions, statements)                                        |
+| Issues     | YES ([dart analyze](https://dart.dev/tools/dart-analyze) rules)                    |
+| Riverpod   | YES ([riverpod_lint](https://pub.dev/packages/riverpod_lint) rules, see below)     |
+| Security   | YES (built-in Dart security rules, see below)                                      |
+| Tests      | YES                                                                                |
+| Coverage   | YES                                                                                |
+| Complexity | YES (cyclomatic and cognitive)                                                     |
+| Syntax     | YES (Dart 3: records, patterns, class modifiers, ...)                              |
 
-The plugin is compatible with sonarQube 7.9+ (tested up to SonarQube Community Build 26.9).
+The plugin is compiled for Java 17 and declares SonarQube Plugin API 7.9.0 as its minimum runtime API. Compatibility is verified with SonarQube Community Build 25.10, 25.11, 25.12, 26.1, and 26.12. SonarQube 9.9 is not compatible with this release.
+
+### Security rules
+
+The `Dart Security` repository (`dartsecurity`) adds the following rules, mapped to CWE, OWASP Top 10 2021 and OWASP Mobile Top 10 2024:
+
+| Rule                     | Type          | CWE     |
+|--------------------------|---------------|---------|
+| Hardcoded credentials    | Hotspot       | CWE-798 |
+| Hardcoded encryption key | Hotspot       | CWE-321 |
+| Cleartext HTTP           | Hotspot       | CWE-319 |
+| Weak hash algorithm      | Hotspot       | CWE-328 |
+| Insecure random          | Hotspot       | CWE-330 |
+| Bad certificate trust    | Hotspot       | CWE-295 |
+| Insecure storage (SharedPreferences) | Hotspot | CWE-312 |
+| WebView JavaScript enabled | Hotspot     | CWE-79  |
+| Sensitive data in logs   | Hotspot       | CWE-532 |
+| SQL injection            | Vulnerability | CWE-89  |
+| Command injection        | Vulnerability | CWE-78  |
+
+### Riverpod rules
+
+The `Riverpod Lint` repository (`riverpod_lint`) holds the 16 rules of [riverpod_lint](https://pub.dev/packages/riverpod_lint) 3.x.
+riverpod_lint is an analyzer plugin: its diagnostics are part of the `dart analyze` / `flutter analyze` output, and the plugin records them under this repository.
+
+To get them, enable riverpod_lint in the project's `analysis_options.yaml` and make the analysis use that file:
+
+```yaml
+# analysis_options.yaml
+plugins:
+  riverpod_lint: ^3.0.0
+```
+
+```properties
+# sonar-project.properties
+sonar.dart.analyzer.options.override=false
+```
 
 ## Download
 
@@ -112,7 +150,7 @@ To disable this behavior and use the existing`analysis_options.yaml` file instea
 
 ```
 # Use existing options to perform dartanalyzer analysis
-sonar.dart.analyzer.options.override=true
+sonar.dart.analyzer.options.override=false
 ```
 
 ### Multi-module sample
@@ -204,4 +242,4 @@ Please read [CONTRIBUTING](https://github.com/insideapp-fr/sonar-flutter/blob/de
 
 ## License
 
-SonarQube Plugin for Flutter / Dart is released under the GNU LGPL v3 license. See the [LICENSE](https://github.com/insideapp-fr/sonar-flutter/blob/develop/LICENSE) file for more information.
+SonarQube Plugin for Flutter / Dart is released under the GNU LGPL v3 license. See the [LICENSE](https://github.com/insideapp-fr/sonar-flutter/blob/develop/LICENSE.md) file for more information.

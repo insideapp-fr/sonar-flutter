@@ -8,3 +8,11 @@ updates:
     target-branch: "develop"
     schedule:
       interval: "daily"
+  - package-ecosystem: "maven"
+    directory: "/"
+    labels:
+      - "dependencies"
+      - "security"
+    target-branch: "develop"
+    schedule:
+      interval: "weekly"

@@ -17,49 +17,14 @@
  */
 package fr.insideapp.sonarqube.dart.lang.issues.dartanalyzer;
 
-import fr.insideapp.sonarqube.dart.lang.Dart;
-import fr.insideapp.sonarqube.dart.lang.issues.RepositoryRule;
-import fr.insideapp.sonarqube.dart.lang.issues.RepositoryRuleParser;
-import org.sonar.api.rules.RuleType;
-import org.sonar.api.server.rule.RulesDefinition;
-import org.sonar.api.utils.log.Logger;
-import org.sonar.api.utils.log.Loggers;
+import fr.insideapp.sonarqube.dart.lang.issues.JsonRulesDefinition;
 
-import java.io.IOException;
-import java.util.List;
-
-public class DartAnalyzerRulesDefinition implements RulesDefinition {
-    private static final Logger LOGGER = Loggers.get(DartAnalyzerRulesDefinition.class);
+public class DartAnalyzerRulesDefinition extends JsonRulesDefinition {
     public static final String REPOSITORY_KEY = "dartanalyzer";
     public static final String REPOSITORY_NAME = REPOSITORY_KEY;
     public static final String RULES_FILE = "/dartanalyzer/rules.json";
 
-    @Override
-    public void define(Context context) {
-        NewRepository repository = context.createRepository(REPOSITORY_KEY, Dart.KEY).setName(REPOSITORY_NAME);
-        RepositoryRuleParser repositoryRuleParser = new RepositoryRuleParser();
-
-        try {
-            List<RepositoryRule> rules = repositoryRuleParser.parse(RULES_FILE);
-            for (RepositoryRule rule : rules) {
-
-                if ( rule.name == null || rule.severity == null || rule.type == null || rule.description == null) {
-                    LOGGER.warn(String.format("Cannot load %s rule from dartanalyzer, rule data is missing in rules.json", rule.key));
-                } else {
-                    RulesDefinition.NewRule newRule = repository.createRule(rule.key)
-                            .setName(rule.name)
-                            .setSeverity(rule.severity.name())
-                            .setType(RuleType.valueOf(rule.type.name()))
-                            .setActivatedByDefault(rule.active)
-                            .setHtmlDescription(rule.description);
-                    newRule.setDebtRemediationFunction(newRule.debtRemediationFunctions().constantPerIssue(rule.debt));
-                }
-
-            }
-        } catch (IOException e) {
-            LOGGER.error("Failed to load dartanalyzer rules", e);
-        }
-
-        repository.done();
+    public DartAnalyzerRulesDefinition() {
+        super(REPOSITORY_KEY, REPOSITORY_NAME, RULES_FILE);
     }
 }
