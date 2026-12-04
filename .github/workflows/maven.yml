@@ -1,54 +1,36 @@
-name: CI
+name: Validate PR 260
 
-on: [push]
+on:
+  push:
+    branches:
+      - ci/verify-pr-260
+
+permissions: {}
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PR_SHA: b514eb1689e0a3b61a0fa3d44033390c9e1d33d1
     steps:
-
-      - name: Checkout
-        uses: actions/checkout@v4.2.2
-        with:
-          fetch-depth: 0
-
-      - name: Set up JDK 1.11
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
-          distribution: 'adopt'
+          distribution: temurin
           java-version: '17'
-          check-latest: true
-          cache: 'maven'
-
-      - name: License Header Check
-        run: mvn license:check
-
-      - name: Build
-        run: mvn -B package --file pom.xml
-
-      - name: Analyze
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Download the exact PR source
         run: |
-          mvn verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
-          -Dsonar.login=$SONAR_TOKEN \
-          -Dsonar.host.url=https://sonarcloud.io \
-          -Dsonar.organization=insideapp-oss \
-          -Dsonar.projectKey=insideapp-fr_sonar-flutter
-
-      - name: Read version
-        run: echo "version=$(mvn -q -Dexec.executable=echo -Dexec.args='${project.version}' --non-recursive exec:exec)" >> $GITHUB_ENV
-
-      - name: Upload snapshot release
-        if: github.ref == 'refs/heads/develop'
-        uses: svenstaro/upload-release-action@v2
-        with:
-          repo_token: ${{ secrets.GITHUB_TOKEN }}
-          file: ${{github.workspace}}/sonar-flutter-plugin/target/*.jar
-          tag: ${{env.version}}
-          release_name: ${{env.version}}
-          overwrite: true
-          body: "Snapshot release"
-          file_glob: true
-          prerelease: true
+          set -euo pipefail
+          mkdir source
+          curl --fail --silent --show-error --location --retry 3 "https://codeload.github.com/AlvaroVasconcelos/sonar-flutter/tar.gz/$PR_SHA" |
+            tar -xz --strip-components=1 -C source
+      - name: Check licenses
+        working-directory: source
+        run: mvn -B license:check
+      - name: Build and test
+        working-directory: source
+        run: mvn -B package
+      - name: Check plugin manifest
+        working-directory: source
+        run: unzip -p sonar-flutter-plugin/target/sonar-flutter-plugin-*.jar META-INF/MANIFEST.MF
