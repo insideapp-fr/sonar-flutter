@@ -1,10 +1,10 @@
 ![CI](https://github.com/insideapp-fr/sonar-flutter/workflows/CI/badge.svg)
 
-[![Technical Debt](https://sonarcloud.io/api/project_badges/measure?project=insideapp-oss_sonar-flutter&metric=sqale_index)](https://sonarcloud.io/summary/new_code?id=insideapp-oss_sonar-flutter)
-[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=insideapp-oss_sonar-flutter&metric=coverage)](https://sonarcloud.io/summary/new_code?id=insideapp-oss_sonar-flutter)
-[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=insideapp-oss_sonar-flutter&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=insideapp-oss_sonar-flutter)
-[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=insideapp-oss_sonar-flutter&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=insideapp-oss_sonar-flutter)
-[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=insideapp-oss_sonar-flutter&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=insideapp-oss_sonar-flutter)
+[![Technical Debt](https://sonarcloud.io/api/project_badges/measure?project=insideapp-fr_sonar-flutter&metric=sqale_index)](https://sonarcloud.io/summary/new_code?id=insideapp-fr_sonar-flutter)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=insideapp-fr_sonar-flutter&metric=coverage)](https://sonarcloud.io/summary/new_code?id=insideapp-fr_sonar-flutter)
+[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=insideapp-fr_sonar-flutter&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=insideapp-fr_sonar-flutter)
+[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=insideapp-fr_sonar-flutter&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=insideapp-fr_sonar-flutter)
+[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=insideapp-fr_sonar-flutter&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=insideapp-fr_sonar-flutter)
 
 
 # SonarQube plugin for Flutter / Dart
