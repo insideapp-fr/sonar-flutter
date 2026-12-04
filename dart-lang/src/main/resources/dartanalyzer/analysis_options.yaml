@@ -234,3 +234,17 @@ linter:
     - use_truncating_division
     - valid_regexps
     - void_checks
+
+    # Legacy lints retained for Dart SDKs that still support them.
+    - always_require_non_null_named_parameters
+    - avoid_as
+    - avoid_returning_null
+    - avoid_returning_null_for_future
+    - avoid_unstable_final_fields
+    - enable_null_safety
+    - invariant_booleans
+    - iterable_contains_unrelated_type
+    - list_remove_unrelated_type
+    - prefer_bool_in_asserts
+    - prefer_equal_for_default_values
+    - super_goes_last
