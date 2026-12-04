@@ -227,7 +227,9 @@ public abstract class AnalyzerExecutable {
             LOGGER.debug(logMessage);
         }
 
-        final String output = new String(result.getErrorBytes(), StandardCharsets.UTF_8).split("\\R", 2)[0];
+        final String versionOutput = new String(result.getErrorBytes(), StandardCharsets.UTF_8);
+        final String[] outputLines = versionOutput.split("\\R", 2);
+        final String output = outputLines.length == 0 ? "" : outputLines[0];
 
         // The version always written to stderr - https://github.com/dart-lang/sdk/issues/19704
         // Need to use exit code to determine success
@@ -236,7 +238,7 @@ public abstract class AnalyzerExecutable {
             return AnalyzerOutput.Mode.LEGACY;
         }
 
-        final Matcher matcher = Pattern.compile("^Dart SDK version: (.*) \\((.*)\\) \\((.*)\\) on (.*)$").matcher(output);
+        final Matcher matcher = Pattern.compile("^Dart SDK version: ([^ ]+) \\(([^)]*)\\) \\(([^)]*)\\) on ([^\\r\\n]*)$").matcher(output);
         if (!matcher.matches()) {
             LOGGER.warn("Could not determine Dart version from output: '{}' - defaulting to legacy mode", output);
             return AnalyzerOutput.Mode.LEGACY;

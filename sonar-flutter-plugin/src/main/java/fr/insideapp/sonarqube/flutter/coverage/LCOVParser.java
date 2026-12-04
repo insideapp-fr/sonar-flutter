@@ -162,12 +162,12 @@ public class LCOVParser {
         /**
          * line number -> branch number -> taken
          */
-        private Map<Integer, Map<String, Integer>> branches = new HashMap<>();
+        private final Map<Integer, Map<String, Integer>> branches = new HashMap<>();
 
         /**
          * line number -> execution count
          */
-        private Map<Integer, Integer> hits = new HashMap<>();
+        private final Map<Integer, Integer> hits = new HashMap<>();
 
         /**
          * Number of lines in the file
