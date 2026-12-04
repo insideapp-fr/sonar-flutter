@@ -41,7 +41,7 @@ jobs:
           -Dsonar.login=$SONAR_TOKEN \
           -Dsonar.host.url=https://sonarcloud.io \
           -Dsonar.organization=insideapp-oss \
-          -Dsonar.projectKey=insideapp-oss_sonar-flutter
+          -Dsonar.projectKey=insideapp-fr_sonar-flutter
 
       - name: Upload release
         uses: svenstaro/upload-release-action@v2
