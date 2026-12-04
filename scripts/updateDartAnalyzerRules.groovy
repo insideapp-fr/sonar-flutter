@@ -197,7 +197,7 @@ def parseRulesFromDiagnostic(url) {
 /**
  * Write default analysis_options.yaml
  * Only lint rules belong to the linter section: diagnostic messages are always reported by the analyzer
- * and are rejected as unknown lints. Removed lints (inactive) and duplicates are skipped.
+ * and are rejected as unknown lints. Keep legacy lints for SDKs that still implement them.
  * @param lintRules
  * @param file
  * @return
@@ -215,8 +215,16 @@ def writeAnalysisOptions(lintRules, file) {
     text += "    undefined_lint: ignore\n"
     text += "linter:\n"
     text += "  rules:\n"
-    lintRules.findAll { r -> r.active }.collect { r -> r.key }.unique().forEach { key ->
+    def activeKeys = lintRules.findAll { rule -> rule.active }.collect { rule -> rule.key }.unique()
+    def legacyKeys = (lintRules.collect { rule -> rule.key }.unique() - activeKeys).sort()
+    activeKeys.each { key ->
         text += "    - ${key}\n"
+    }
+    if (legacyKeys) {
+        text += "\n    # Legacy lints retained for Dart SDKs that still support them.\n"
+        legacyKeys.each { key ->
+            text += "    - ${key}\n"
+        }
     }
     file.text = text
 }
