@@ -19,9 +19,9 @@ jobs:
         id: tag_name
 
       - name: Set up JDK 1.11
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
-          distribution: 'adopt'
+          distribution: 'temurin'
           java-version: '17'
           check-latest: true
           cache: 'maven'
