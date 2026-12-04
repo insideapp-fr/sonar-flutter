@@ -1,0 +1,258 @@
+[
+    {
+        "key": "async_value_nullable_pattern",
+        "name": "AsyncValue patterns should not use a null-check on possibly nullable values",
+        "severity": "MAJOR",
+        "description": "<P>Using <CODE>AsyncValue(:final value?)</CODE> on a possibly nullable value is unsafe: a loaded <CODE>null</CODE> value would not match. Use <CODE>AsyncValue(:final value, hasValue: true)</CODE> instead.</P><P>See <A href=\"https://pub.dev/packages/riverpod_lint\">riverpod_lint</A>.</P>",
+        "type": "BUG",
+        "debt": "10min",
+        "active": true,
+        "cleanCodeAttribute": "LOGICAL",
+        "impacts": [
+            {
+                "softwareQuality": "RELIABILITY",
+                "severity": "MEDIUM"
+            }
+        ]
+    },
+    {
+        "key": "avoid_build_context_in_providers",
+        "name": "BuildContext should not be passed to providers",
+        "severity": "MAJOR",
+        "description": "<P>Passing <CODE>BuildContext</CODE> to providers indicates mixing UI with the business logic.</P><P>See <A href=\"https://pub.dev/packages/riverpod_lint\">riverpod_lint</A>.</P>",
+        "type": "CODE_SMELL",
+        "debt": "10min",
+        "active": true,
+        "cleanCodeAttribute": "MODULAR",
+        "impacts": [
+            {
+                "softwareQuality": "MAINTAINABILITY",
+                "severity": "MEDIUM"
+            }
+        ]
+    },
+    {
+        "key": "avoid_public_notifier_properties",
+        "name": "Notifiers should not have public properties",
+        "severity": "MINOR",
+        "description": "<P>Notifiers should not have public properties or getters. Instead, all their public API should be exposed through the <CODE>state</CODE> property.</P><P>See <A href=\"https://pub.dev/packages/riverpod_lint\">riverpod_lint</A>.</P>",
+        "type": "CODE_SMELL",
+        "debt": "10min",
+        "active": true,
+        "cleanCodeAttribute": "MODULAR",
+        "impacts": [
+            {
+                "softwareQuality": "MAINTAINABILITY",
+                "severity": "LOW"
+            }
+        ]
+    },
+    {
+        "key": "avoid_ref_inside_state_dispose",
+        "name": "Ref should not be used in State.dispose",
+        "severity": "MAJOR",
+        "description": "<P>Avoid using <CODE>ref</CODE> in <CODE>State.dispose</CODE>. <CODE>Ref</CODE> is already disposed when <CODE>State.dispose</CODE> is called.</P><P>See <A href=\"https://pub.dev/packages/riverpod_lint\">riverpod_lint</A>.</P>",
+        "type": "BUG",
+        "debt": "10min",
+        "active": true,
+        "cleanCodeAttribute": "LOGICAL",
+        "impacts": [
+            {
+                "softwareQuality": "RELIABILITY",
+                "severity": "MEDIUM"
+            }
+        ]
+    },
+    {
+        "key": "functional_ref",
+        "name": "Functional providers should receive a matching ref as first parameter",
+        "severity": "MAJOR",
+        "description": "<P>Functional providers must receive a <CODE>ref</CODE> matching the provider type as their first argument.</P><P>See <A href=\"https://pub.dev/packages/riverpod_lint\">riverpod_lint</A>.</P>",
+        "type": "BUG",
+        "debt": "10min",
+        "active": true,
+        "cleanCodeAttribute": "LOGICAL",
+        "impacts": [
+            {
+                "softwareQuality": "RELIABILITY",
+                "severity": "MEDIUM"
+            }
+        ]
+    },
+    {
+        "key": "missing_provider_scope",
+        "name": "Flutter applications using Riverpod should have a ProviderScope at the root",
+        "severity": "CRITICAL",
+        "description": "<P>Flutter applications using Riverpod must contain a <CODE>ProviderScope</CODE> at the root of their widget tree.</P><P>See <A href=\"https://pub.dev/packages/riverpod_lint\">riverpod_lint</A>.</P>",
+        "type": "BUG",
+        "debt": "10min",
+        "active": true,
+        "cleanCodeAttribute": "LOGICAL",
+        "impacts": [
+            {
+                "softwareQuality": "RELIABILITY",
+                "severity": "HIGH"
+            }
+        ]
+    },
+    {
+        "key": "notifier_build",
+        "name": "Notifiers should have a build method",
+        "severity": "MAJOR",
+        "description": "<P>Notifiers must have a <CODE>build</CODE> method.</P><P>See <A href=\"https://pub.dev/packages/riverpod_lint\">riverpod_lint</A>.</P>",
+        "type": "BUG",
+        "debt": "10min",
+        "active": true,
+        "cleanCodeAttribute": "COMPLETE",
+        "impacts": [
+            {
+                "softwareQuality": "RELIABILITY",
+                "severity": "MEDIUM"
+            }
+        ]
+    },
+    {
+        "key": "notifier_extends",
+        "name": "Notifiers should extend the correct class",
+        "severity": "MAJOR",
+        "description": "<P>Notifiers must extend the class generated for them (<CODE>_$ClassName</CODE>).</P><P>See <A href=\"https://pub.dev/packages/riverpod_lint\">riverpod_lint</A>.</P>",
+        "type": "BUG",
+        "debt": "10min",
+        "active": true,
+        "cleanCodeAttribute": "LOGICAL",
+        "impacts": [
+            {
+                "softwareQuality": "RELIABILITY",
+                "severity": "MEDIUM"
+            }
+        ]
+    },
+    {
+        "key": "only_use_keep_alive_inside_keep_alive",
+        "name": "keepAlive providers should only use keepAlive providers",
+        "severity": "MAJOR",
+        "description": "<P>If a provider is declared as <CODE>keepAlive</CODE>, it can only use providers that are also declared as <CODE>keepAlive</CODE>. Either stop marking this provider as <CODE>keepAlive</CODE> or mark the used provider as <CODE>keepAlive</CODE> too.</P><P>See <A href=\"https://pub.dev/packages/riverpod_lint\">riverpod_lint</A>.</P>",
+        "type": "BUG",
+        "debt": "10min",
+        "active": true,
+        "cleanCodeAttribute": "LOGICAL",
+        "impacts": [
+            {
+                "softwareQuality": "RELIABILITY",
+                "severity": "MEDIUM"
+            }
+        ]
+    },
+    {
+        "key": "prefer_keep_alive_annotation",
+        "name": "keepAlive annotation should be preferred over calling ref.keepAlive()",
+        "severity": "MINOR",
+        "description": "<P>Providers that start by calling <CODE>ref.keepAlive()</CODE> are always kept alive. Remove <CODE>ref.keepAlive()</CODE> and annotate the provider with <CODE>@Riverpod(keepAlive: true)</CODE>.</P><P>See <A href=\"https://pub.dev/packages/riverpod_lint\">riverpod_lint</A>.</P>",
+        "type": "CODE_SMELL",
+        "debt": "10min",
+        "active": true,
+        "cleanCodeAttribute": "CLEAR",
+        "impacts": [
+            {
+                "softwareQuality": "MAINTAINABILITY",
+                "severity": "LOW"
+            }
+        ]
+    },
+    {
+        "key": "protected_notifier_properties",
+        "name": "Notifier.state should not be used outside of its own class",
+        "severity": "MAJOR",
+        "description": "<P><CODE>Notifier.state</CODE> should not be used outside of its own class.</P><P>See <A href=\"https://pub.dev/packages/riverpod_lint\">riverpod_lint</A>.</P>",
+        "type": "CODE_SMELL",
+        "debt": "10min",
+        "active": true,
+        "cleanCodeAttribute": "MODULAR",
+        "impacts": [
+            {
+                "softwareQuality": "MAINTAINABILITY",
+                "severity": "MEDIUM"
+            }
+        ]
+    },
+    {
+        "key": "provider_dependencies",
+        "name": "Scoped provider dependencies should be listed",
+        "severity": "MAJOR",
+        "description": "<P>When a provider uses a scoped provider, or is itself scoped, its <CODE>dependencies</CODE> list must contain every scoped provider it uses, and nothing else.</P><P>See <A href=\"https://pub.dev/packages/riverpod_lint\">riverpod_lint</A>.</P>",
+        "type": "BUG",
+        "debt": "10min",
+        "active": true,
+        "cleanCodeAttribute": "COMPLETE",
+        "impacts": [
+            {
+                "softwareQuality": "RELIABILITY",
+                "severity": "MEDIUM"
+            }
+        ]
+    },
+    {
+        "key": "provider_parameters",
+        "name": "Providers should not rely on parameters for their value",
+        "severity": "MAJOR",
+        "description": "<P>Providers should not rely on parameters for their value. Instead, they should use a family or read other providers.</P><P>See <A href=\"https://pub.dev/packages/riverpod_lint\">riverpod_lint</A>.</P>",
+        "type": "CODE_SMELL",
+        "debt": "10min",
+        "active": true,
+        "cleanCodeAttribute": "LOGICAL",
+        "impacts": [
+            {
+                "softwareQuality": "MAINTAINABILITY",
+                "severity": "MEDIUM"
+            }
+        ]
+    },
+    {
+        "key": "riverpod_syntax_error",
+        "name": "Riverpod annotations should be used correctly",
+        "severity": "CRITICAL",
+        "description": "<P>The Riverpod code generator cannot handle this declaration. The message of the issue describes the problem.</P><P>See <A href=\"https://pub.dev/packages/riverpod_lint\">riverpod_lint</A>.</P>",
+        "type": "BUG",
+        "debt": "10min",
+        "active": true,
+        "cleanCodeAttribute": "LOGICAL",
+        "impacts": [
+            {
+                "softwareQuality": "RELIABILITY",
+                "severity": "HIGH"
+            }
+        ]
+    },
+    {
+        "key": "scoped_providers_should_specify_dependencies",
+        "name": "Scoped providers should specify a list of dependencies",
+        "severity": "MAJOR",
+        "description": "<P>Scoped providers must specify a list of <CODE>dependencies</CODE>.</P><P>See <A href=\"https://pub.dev/packages/riverpod_lint\">riverpod_lint</A>.</P>",
+        "type": "BUG",
+        "debt": "10min",
+        "active": true,
+        "cleanCodeAttribute": "COMPLETE",
+        "impacts": [
+            {
+                "softwareQuality": "RELIABILITY",
+                "severity": "MEDIUM"
+            }
+        ]
+    },
+    {
+        "key": "unsupported_provider_value",
+        "name": "Providers should return a supported value",
+        "severity": "MAJOR",
+        "description": "<P>The value returned by the provider is not supported. Try wrapping the value in a <CODE>Future</CODE> or <CODE>Stream</CODE>.</P><P>See <A href=\"https://pub.dev/packages/riverpod_lint\">riverpod_lint</A>.</P>",
+        "type": "BUG",
+        "debt": "10min",
+        "active": true,
+        "cleanCodeAttribute": "LOGICAL",
+        "impacts": [
+            {
+                "softwareQuality": "RELIABILITY",
+                "severity": "MEDIUM"
+            }
+        ]
+    }
+]

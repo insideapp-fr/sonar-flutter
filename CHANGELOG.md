@@ -1,11 +1,48 @@
 # Changelog
 
-## Unreleased
+## develop
+
+#### Breaking
+
+- None.
+
+#### Experimental
+
+- None.
+
+#### Enhancements
+
+- None.
 
 #### Bug Fixes
 
-- Analysis failed on recent SonarQube versions (tested on Community Build 26.9) with `NoClassDefFoundError: org/sonar/api/batch/sensor/issue/internal/DefaultIssueLocation`: issue locations are now created through the public `NewIssue.newLocation()` API
-- Default `analysis_options.yaml` produced dozens of analyzer warnings on the options file itself with recent Dart SDKs (logged as `File not included in SonarQube .../analysis_options.yaml`): compiler diagnostic codes and duplicates are no longer listed as lint rules. Analyzer warnings about deprecated, removed, unknown or incompatible lints are ignored, so older SDKs can still report legacy lints enabled in custom SonarQube quality profiles
+- None.
+
+
+## 0.6.0
+
+#### Breaking
+
+- Requires Java 17+.
+
+#### Experimental
+
+- None.
+
+#### Enhancements
+
+- Dart 3 grammar support (records, patterns, sealed/base/interface/final class modifiers, ...).
+- New `Dart Security` rule repository: hardcoded credentials and encryption keys, cleartext HTTP, weak hash, insecure random, bad certificate trust, insecure storage, WebView JavaScript, sensitive data in logs, SQL injection and command injection.
+- Cognitive complexity metric, plus classes / functions / statements size metrics.
+- Migration to SonarQube Plugin API 13.4 (Java 17+).
+- Declares SonarQube Plugin API 7.9.0 as the minimum runtime API; compatibility was verified with Community Build 25.10 through 26.12.
+- New `Riverpod Lint` rule repository: [riverpod_lint](https://pub.dev/packages/riverpod_lint) 3.x diagnostics reported by `dart analyze` / `flutter analyze` are recorded (they were dropped before).
+
+#### Bug Fixes
+
+- README: `sonar.dart.analyzer.options.override` must be set to `false` (not `true`) to keep the project's `analysis_options.yaml`.
+- Updated vulnerable Maven dependencies and enabled Maven Dependabot monitoring.
+
 
 ## 0.5.2
 
@@ -19,7 +56,7 @@
 
 #### Enhancements
 
-- Analyzer rules update (7 added)
+- Analyzer rules update: there are now 279 rules available
 
 #### Bug Fixes
 
@@ -38,7 +75,7 @@
 
 #### Enhancements
 
-- Analyzer rules update: there are now 279 rules available
+- Analyzer rules update (2 added)
 
 #### Bug Fixes
 

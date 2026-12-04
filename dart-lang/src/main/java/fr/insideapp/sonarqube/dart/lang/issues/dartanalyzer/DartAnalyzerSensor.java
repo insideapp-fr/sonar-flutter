@@ -21,16 +21,16 @@ import fr.insideapp.sonarqube.dart.lang.Dart;
 import fr.insideapp.sonarqube.dart.lang.PubSpec;
 import fr.insideapp.sonarqube.dart.lang.PubSpecParser;
 import fr.insideapp.sonarqube.dart.lang.issues.dartanalyzer.executable.AnalyzerExecutable;
+import fr.insideapp.sonarqube.dart.lang.issues.riverpod.RiverpodLintRulesDefinition;
 import org.sonar.api.batch.fs.FilePredicate;
 import org.sonar.api.batch.fs.InputFile;
 import org.sonar.api.batch.fs.InputFile.Type;
 import org.sonar.api.batch.sensor.Sensor;
 import org.sonar.api.batch.sensor.SensorContext;
 import org.sonar.api.batch.sensor.SensorDescriptor;
-import org.sonar.api.batch.sensor.issue.NewIssue;
 import org.sonar.api.rule.RuleKey;
-import org.sonar.api.utils.log.Logger;
-import org.sonar.api.utils.log.Loggers;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.io.File;
@@ -39,13 +39,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
-import static java.util.Arrays.asList;
-
 public class DartAnalyzerSensor implements Sensor {
-    private static final Logger LOGGER = Loggers.get(DartAnalyzerSensor.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(DartAnalyzerSensor.class);
 
     public static final String ANALYZER_MODE = "sonar.dart.analyzer.mode";
-    public static final List<AnalyzerExecutable.Mode> ANALYZER_MODE_OPTIONS = asList(AnalyzerExecutable.Mode.values());
+    public static final List<AnalyzerExecutable.Mode> ANALYZER_MODE_OPTIONS = List.of(AnalyzerExecutable.Mode.values());
 
     public static final String ANALYZER_OPTIONS_OVERRIDE = "sonar.dart.analyzer.options.override";
     public static final String ANALYZER_OPTIONS_OVERRIDE_DEFAULT = "true";
@@ -53,7 +51,7 @@ public class DartAnalyzerSensor implements Sensor {
     public static final String ANALYZER_REPORT_PATH = "sonar.dart.analyzer.report.path";
 
     public static final String ANALYZER_OUTPUT_MODE = "sonar.dart.analyzer.report.mode";
-    public static final List<AnalyzerOutput.Mode> ANALYZER_OUTPUT_MODE_OPTIONS = asList(AnalyzerOutput.Mode.values());
+    public static final List<AnalyzerOutput.Mode> ANALYZER_OUTPUT_MODE_OPTIONS = List.of(AnalyzerOutput.Mode.values());
 
     @Override
     public void describe(SensorDescriptor sensorDescriptor) {
@@ -76,14 +74,42 @@ public class DartAnalyzerSensor implements Sensor {
 
             final List<DartAnalyzerReportIssue> issues = parser.parse(output.getContent());
 
+            ensureUsableOutput(output, issues.size());
+
             LOGGER.info("Recording {} issues", issues.size());
 
             recordIssues(sensorContext, issues);
         } catch (IOException e) {
             LOGGER.error("Analysis failed", e);
+            throw new IllegalStateException("Dart analyzer execution failed, see the log above for details", e);
         }
+    }
 
+    /**
+     * dart/flutter analyze exit with a non-zero status when they find issues,
+     * which is a successful analysis. A non-zero exit status combined with an
+     * output no issue could be parsed from means the analyzer itself failed
+     * (e.g. an implicit 'pub get' failure) and must not be reported as a
+     * successful analysis with zero issues.
+     */
+    static void ensureUsableOutput(AnalyzerOutput output, int issueCount) {
+        if (issueCount == 0 && output.getExitValue() != 0) {
+            throw new IllegalStateException(String.format(
+                    "Analyzer exited with status %d and no issue could be parsed from its output. " +
+                    "The analyzer likely failed to run. Output was:%n%s",
+                    output.getExitValue(), output.getContent()));
+        }
+    }
 
+    /**
+     * Analyzer plugins (e.g. riverpod_lint) report their diagnostics in the same
+     * output as the built-in lints, so the repository is resolved from the code.
+     */
+    static RuleKey ruleKeyFor(String ruleId) {
+        final String key = ruleId.toLowerCase(Locale.ROOT);
+        final String repository = RiverpodLintRulesDefinition.isRiverpodLintRule(key)
+                ? RiverpodLintRulesDefinition.REPOSITORY_KEY : DartAnalyzerRulesDefinition.REPOSITORY_KEY;
+        return RuleKey.of(repository, key);
     }
 
     private void recordIssues(SensorContext sensorContext, List<DartAnalyzerReportIssue> issues) {
@@ -96,9 +122,9 @@ public class DartAnalyzerSensor implements Sensor {
                 LOGGER.warn("File not included in SonarQube {}", file.getAbsoluteFile());
             } else {
                 final InputFile inputFile = Objects.requireNonNull(sensorContext.fileSystem().inputFile(fp));
-                final NewIssue newIssue = sensorContext.newIssue();
-                newIssue.forRule(RuleKey.of(DartAnalyzerRulesDefinition.REPOSITORY_KEY, issue.getRuleId().toLowerCase(Locale.ROOT)))
-                        .at(issue.toNewIssueLocationFor(newIssue.newLocation(), inputFile))
+                final org.sonar.api.batch.sensor.issue.NewIssue newIssue = sensorContext.newIssue()
+                        .forRule(ruleKeyFor(issue.getRuleId()));
+                newIssue.at(issue.toNewIssueLocationFor(newIssue, inputFile))
                         .save();
             }
         });

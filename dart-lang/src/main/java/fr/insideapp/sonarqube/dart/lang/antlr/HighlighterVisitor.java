@@ -20,6 +20,7 @@ package fr.insideapp.sonarqube.dart.lang.antlr;
 import fr.insideapp.sonarqube.dart.lang.KeywordsProvider;
 import fr.insideapp.sonarqube.dart.lang.antlr.generated.Dart2Parser;
 import org.antlr.v4.runtime.Token;
+import org.antlr.v4.runtime.Recognizer;
 import org.antlr.v4.runtime.tree.ParseTree;
 import org.sonar.api.batch.fs.InputFile;
 import org.sonar.api.batch.fs.TextRange;
@@ -27,14 +28,14 @@ import org.sonar.api.batch.sensor.SensorContext;
 import org.sonar.api.batch.sensor.cpd.NewCpdTokens;
 import org.sonar.api.batch.sensor.highlighting.NewHighlighting;
 import org.sonar.api.batch.sensor.highlighting.TypeOfText;
-import org.sonar.api.utils.log.Logger;
-import org.sonar.api.utils.log.Loggers;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import static java.lang.String.format;
 
 public class HighlighterVisitor implements ParseTreeItemVisitor {
 
-    private static final Logger LOGGER = Loggers.get(HighlighterVisitor.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(HighlighterVisitor.class);
     private final KeywordsProvider keywordsProvider = new KeywordsProvider();
 
     @Override
@@ -53,7 +54,7 @@ public class HighlighterVisitor implements ParseTreeItemVisitor {
             final int startLineOffset = token.getCharPositionInLine();
             final int[] endDetails = antrlFile.getLineAndColumn(token.getStopIndex());
 
-            if (endDetails == null || endDetails.length != 2 || token.getType() == Dart2Parser.EOF
+            if (endDetails.length != 2 || token.getType() == Recognizer.EOF
                     || token.getStartIndex() >= token.getStopIndex()) {
                 continue;
             }
@@ -130,7 +131,6 @@ public class HighlighterVisitor implements ParseTreeItemVisitor {
             // Keyword
             if (this.keywordsProvider.isKeyword(token.getText())) {
                 newHighlightning.highlight(range, TypeOfText.KEYWORD);
-                return;
             }
 
 
@@ -143,6 +143,6 @@ public class HighlighterVisitor implements ParseTreeItemVisitor {
 
     @Override
     public void apply(ParseTree tree) {
-
+        // Highlighting is based on tokens in fillContext, not parse-tree nodes.
     }
 }
