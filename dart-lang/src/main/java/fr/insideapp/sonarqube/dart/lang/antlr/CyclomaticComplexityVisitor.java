@@ -65,7 +65,7 @@ public class CyclomaticComplexityVisitor implements ParseTreeItemVisitor {
             try {
                 context.<Integer>newMeasure().on(file).forMetric(CoreMetrics.COMPLEXITY).withValue(complexity)
                         .save();
-            } catch (final Throwable e) {
+            } catch (final Exception e) {
                 LOGGER.warn(format("Unexpected adding complexity measures on file %s", file.key()), e);
             }
         }

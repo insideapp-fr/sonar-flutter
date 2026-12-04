@@ -20,6 +20,7 @@ package fr.insideapp.sonarqube.dart.lang.antlr;
 import fr.insideapp.sonarqube.dart.lang.KeywordsProvider;
 import fr.insideapp.sonarqube.dart.lang.antlr.generated.Dart2Parser;
 import org.antlr.v4.runtime.Token;
+import org.antlr.v4.runtime.Recognizer;
 import org.antlr.v4.runtime.tree.ParseTree;
 import org.sonar.api.batch.fs.InputFile;
 import org.sonar.api.batch.fs.TextRange;
@@ -53,7 +54,7 @@ public class HighlighterVisitor implements ParseTreeItemVisitor {
             final int startLineOffset = token.getCharPositionInLine();
             final int[] endDetails = antrlFile.getLineAndColumn(token.getStopIndex());
 
-            if (endDetails == null || endDetails.length != 2 || token.getType() == Dart2Parser.EOF
+            if (endDetails.length != 2 || token.getType() == Recognizer.EOF
                     || token.getStartIndex() >= token.getStopIndex()) {
                 continue;
             }
@@ -130,7 +131,6 @@ public class HighlighterVisitor implements ParseTreeItemVisitor {
             // Keyword
             if (this.keywordsProvider.isKeyword(token.getText())) {
                 newHighlightning.highlight(range, TypeOfText.KEYWORD);
-                return;
             }
 
 
@@ -143,6 +143,6 @@ public class HighlighterVisitor implements ParseTreeItemVisitor {
 
     @Override
     public void apply(ParseTree tree) {
-
+        // Highlighting is based on tokens in fillContext, not parse-tree nodes.
     }
 }

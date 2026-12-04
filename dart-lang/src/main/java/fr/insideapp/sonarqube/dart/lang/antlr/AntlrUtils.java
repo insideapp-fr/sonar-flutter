@@ -24,6 +24,10 @@ import java.nio.charset.Charset;
 
 public class AntlrUtils {
 
+    private AntlrUtils() {
+        // Utility class.
+    }
+
     public static AntlrContext getRequest(String text) throws IOException {
         return AntlrContext.fromStreams(null, IOUtils.toInputStream(text, Charset.defaultCharset()),
                 IOUtils.toInputStream(text, Charset.defaultCharset()), Charset.defaultCharset());
