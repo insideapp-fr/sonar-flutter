@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 
-public class Dart extends AbstractLanguage {
+public final class Dart extends AbstractLanguage {
     public static final String KEY = "dart";
     private final Configuration config;
 

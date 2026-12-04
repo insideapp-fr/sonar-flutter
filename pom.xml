@@ -72,7 +72,7 @@
         <apache-commons-lang3.version>3.12.0</apache-commons-lang3.version>
 
         <sonar.sources>src/main/java,src/main/js</sonar.sources>
-        <sonar.exclusions>file:**/src/main/java/**/generated/**/*.java</sonar.exclusions>
+        <sonar.exclusions>**/src/main/java/**/antlr/generated/**/*.java,**/src/test/resources/pubspec/pubspec.yaml,**/src/test/resources/pubspec_nodeps/pubspec.yaml</sonar.exclusions>
 
         <!-- Max number of rules to process manually when running rule update scripts -->
         <scripts.max-manual>20</scripts.max-manual>
@@ -233,6 +233,9 @@
                                 <include>**/*.java</include>
                                 <include>**/*.groovy</include>
                             </includes>
+                            <excludes>
+                                <exclude>**/generated/**/*.java</exclude>
+                            </excludes>
                         </licenseSet>
                     </licenseSets>
                     <properties>
