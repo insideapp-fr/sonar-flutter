@@ -23,7 +23,7 @@
 
 #### Breaking
 
-- Requires Java 17+ and a SonarQube version supporting Plugin API 13.4+.
+- Requires Java 17+.
 
 #### Experimental
 
@@ -35,6 +35,7 @@
 - New `Dart Security` rule repository: hardcoded credentials and encryption keys, cleartext HTTP, weak hash, insecure random, bad certificate trust, insecure storage, WebView JavaScript, sensitive data in logs, SQL injection and command injection.
 - Cognitive complexity metric, plus classes / functions / statements size metrics.
 - Migration to SonarQube Plugin API 13.4 (Java 17+).
+- Declares SonarQube Plugin API 7.9.0 as the minimum runtime API; compatibility was verified with Community Build 25.10 through 26.12.
 - New `Riverpod Lint` rule repository: [riverpod_lint](https://pub.dev/packages/riverpod_lint) 3.x diagnostics reported by `dart analyze` / `flutter analyze` are recorded (they were dropped before).
 
 #### Bug Fixes

@@ -28,7 +28,7 @@ A plugin to enable analysis of Dart and Flutter projects into SonarQube.
 | Complexity | YES (cyclomatic and cognitive)                                                     |
 | Syntax     | YES (Dart 3: records, patterns, class modifiers, ...)                              |
 
-The plugin is compiled for Java 17 and requires SonarQube Plugin API 13.4.3.4290 or newer (SonarQube Server 2026.1+ or SonarQube Community Build 26.1+).
+The plugin is compiled for Java 17 and declares SonarQube Plugin API 7.9.0 as its minimum runtime API. Compatibility is verified with SonarQube Community Build 25.10, 25.11, 25.12, 26.1, and 26.12. SonarQube 9.9 is not compatible with this release.
 
 ### Security rules
 

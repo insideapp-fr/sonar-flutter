@@ -59,6 +59,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
         <sonar.plugin.api.version>13.4.3.4290</sonar.plugin.api.version>
+        <sonar.plugin.api.min.version>7.9.0</sonar.plugin.api.min.version>
 
         <assertj.version>3.27.7</assertj.version>
         <junit.version>4.13.1</junit.version>
