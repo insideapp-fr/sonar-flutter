@@ -75,6 +75,7 @@
 
         <sonar.sources>src/main/java,src/main/js</sonar.sources>
         <sonar.exclusions>**/src/main/java/**/antlr/generated/**/*.java,**/src/test/resources/pubspec/pubspec.yaml,**/src/test/resources/pubspec_nodeps/pubspec.yaml</sonar.exclusions>
+        <sonar.coverage.exclusions>**/src/main/java/**/antlr/generated/**/*.java</sonar.coverage.exclusions>
 
         <!-- Max number of rules to process manually when running rule update scripts -->
         <scripts.max-manual>20</scripts.max-manual>
