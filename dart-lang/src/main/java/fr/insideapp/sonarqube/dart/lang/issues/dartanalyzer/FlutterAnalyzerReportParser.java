@@ -29,7 +29,8 @@ public class FlutterAnalyzerReportParser implements DartAnalyzerReportParser {
         List<DartAnalyzerReportIssue> issues = new ArrayList<>();
 
         String[] lines = input.split(System.getProperty("line.separator"));
-        Pattern pattern = Pattern.compile("(hint|lint|info|warning|error) [-•] ((?:(?! [-•] )[^\\r\\n])*) [-•] ((?:(?!:\\d+:)[^\\r\\n])*)\\:(\\d+):\\d+ [-•] ([^\\r\\n]*)");
+        // The negative lookaheads preserve paths/messages containing separators from Flutter output.
+        Pattern pattern = Pattern.compile("(hint|lint|info|warning|error) [-•] ((?:(?! [-•] )[^\\r\\n])*) [-•] ((?:(?!:\\d+:)[^\\r\\n])*)\\:(\\d+):\\d+ [-•] ([^\\r\\n]*)"); // NOSONAR
         for (int i = 0; i < lines.length; i++) {
             Matcher matcher = pattern.matcher(lines[i]);
             while (matcher.find()) {

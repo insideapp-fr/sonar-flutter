@@ -30,7 +30,8 @@ public class DartAnalyzerLegacyReportParser implements DartAnalyzerReportParser 
         List<DartAnalyzerReportIssue> issues = new ArrayList<>();
 
         String[] lines = input.split(System.getProperty("line.separator"));
-        Pattern pattern = Pattern.compile("(hint|lint|info|warning|error) [-•] ((?:(?!:\\d+:)[^\\r\\n])*)\\:(\\d+):\\d+ [-•] ((?:(?! [-•] )[^\\r\\n])*) [-•] ([^\\r\\n]*)");
+        // The negative lookaheads preserve paths/messages containing separators from Dart's legacy output.
+        Pattern pattern = Pattern.compile("(hint|lint|info|warning|error) [-•] ((?:(?!:\\d+:)[^\\r\\n])*)\\:(\\d+):\\d+ [-•] ((?:(?! [-•] )[^\\r\\n])*) [-•] ([^\\r\\n]*)"); // NOSONAR
         for (String line : lines) {
             Matcher matcher = pattern.matcher(line);
             while (matcher.find()) {

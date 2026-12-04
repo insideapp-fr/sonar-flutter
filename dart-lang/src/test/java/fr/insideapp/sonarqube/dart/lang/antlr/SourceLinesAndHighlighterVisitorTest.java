@@ -26,6 +26,7 @@ import org.sonar.api.measures.CoreMetrics;
 
 import java.nio.charset.StandardCharsets;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 
 public class SourceLinesAndHighlighterVisitorTest {
 
@@ -64,8 +65,9 @@ public class SourceLinesAndHighlighterVisitorTest {
 
     @Test
     public void ignoresMissingFiles() {
-        new HighlighterVisitor().fillContext(SensorContextTester.create(java.nio.file.Paths.get(".")),
-                new AntlrContext(null, null, null, new fr.insideapp.sonarqube.dart.lang.SourceLine[0]));
+        assertThatCode(() -> new HighlighterVisitor().fillContext(SensorContextTester.create(java.nio.file.Paths.get(".")),
+                new AntlrContext(null, null, null, new fr.insideapp.sonarqube.dart.lang.SourceLine[0])))
+                .doesNotThrowAnyException();
     }
 
     private DefaultInputFile inputFile() {
