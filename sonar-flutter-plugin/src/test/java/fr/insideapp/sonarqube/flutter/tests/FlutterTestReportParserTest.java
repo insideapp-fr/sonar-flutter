@@ -38,6 +38,18 @@ public class FlutterTestReportParserTest {
     }
 
     @Test
+    public void error_event_remains_failure_after_successful_test_done() {
+        String input = "{\"suite\":{\"id\":0,\"path\":\"test/example_test.dart\"},\"type\":\"suite\"}\n"
+                + "{\"test\":{\"id\":1,\"name\":\"example\",\"suiteID\":0},\"type\":\"testStart\",\"time\":1}\n"
+                + "{\"testID\":1,\"type\":\"error\",\"time\":2}\n"
+                + "{\"testID\":1,\"result\":\"success\",\"skipped\":false,\"hidden\":false,\"type\":\"testDone\",\"time\":3}";
+
+        List<FlutterUnitTestSuite> results = new FlutterTestReportParser().parse(input);
+
+        assertThat(results.get(0).getTests().get(0).getResult()).isEqualTo(FlutterUnitTest.STATUS_FAILURE);
+    }
+
+    @Test
     public void parse() {
 
         String input = "{\"protocolVersion\":\"0.1.1\",\"runnerVersion\":null,\"pid\":79619,\"type\":\"start\",\"time\":0}\r\n" +
