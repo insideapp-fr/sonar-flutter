@@ -34,7 +34,7 @@
                 <configuration>
                     <pluginClass>fr.insideapp.sonarqube.flutter.FlutterPlugin</pluginClass>
                     <pluginName>Flutter</pluginName>
-                    <pluginApiMinVersion>10.8</pluginApiMinVersion>
+                    <pluginApiMinVersion>${sonar.plugin.api.version}</pluginApiMinVersion>
                     <requireForLanguages>dart</requireForLanguages>
                 </configuration>
             </plugin>
