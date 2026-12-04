@@ -4,13 +4,13 @@
     
     <groupId>fr.insideapp.sonarqube</groupId>
     <artifactId>sonar-flutter</artifactId>
-    <version>0.5.3-SNAPSHOT</version>
+    <version>0.6.0</version>
 
     <packaging>pom</packaging>
 
     <name>Flutter SonarQube Plugin</name>
     <description>Enables analysis of Dart and Flutter projects into SonarQube.</description>
-    <url>https://github.com/insideapp-oss/sonar-flutter/tree/master</url>
+    <url>https://github.com/insideapp-fr/sonar-flutter/tree/develop</url>
 
     <modules>
         <module>sonar-flutter-plugin</module>
@@ -20,7 +20,7 @@
     <inceptionYear>2020</inceptionYear>
     <organization>
         <name>inside|app</name>
-        <url>https://github.com/insideapp-oss</url>
+        <url>https://github.com/insideapp-fr</url>
     </organization>
     <licenses>
         <license>
@@ -31,7 +31,7 @@
     </licenses>
 
     <issueManagement>
-        <url>https://github.com/insideapp-oss/sonar-flutter/issues</url>
+        <url>https://github.com/insideapp-fr/sonar-flutter/issues</url>
     </issueManagement>
 
     <developers>
@@ -43,9 +43,9 @@
     </developers>
 
     <scm>
-        <connection>scm:git:git@github.com:insideapp-oss/sonar-flutter.git</connection>
-        <developerConnection>scm:git:git@github.com:insideapp-oss/sonar-flutter.git</developerConnection>
-        <url>https://github.com/insideapp-oss/sonar-flutter</url>
+        <connection>scm:git:git@github.com:insideapp-fr/sonar-flutter.git</connection>
+        <developerConnection>scm:git:git@github.com:insideapp-fr/sonar-flutter.git</developerConnection>
+        <url>https://github.com/insideapp-fr/sonar-flutter</url>
       <tag>HEAD</tag>
     </scm>
 
@@ -59,6 +59,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
         <sonar.plugin.api.version>13.4.3.4290</sonar.plugin.api.version>
+        <sonar.plugin.api.min.version>7.9.0</sonar.plugin.api.min.version>
 
         <assertj.version>3.27.7</assertj.version>
         <junit.version>4.13.1</junit.version>

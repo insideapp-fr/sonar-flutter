@@ -1,4 +1,4 @@
-![CI](https://github.com/insideapp-oss/sonar-flutter/workflows/CI/badge.svg)
+![CI](https://github.com/insideapp-fr/sonar-flutter/workflows/CI/badge.svg)
 
 [![Technical Debt](https://sonarcloud.io/api/project_badges/measure?project=insideapp-fr_sonar-flutter&metric=sqale_index)](https://sonarcloud.io/summary/new_code?id=insideapp-fr_sonar-flutter)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=insideapp-fr_sonar-flutter&metric=coverage)](https://sonarcloud.io/summary/new_code?id=insideapp-fr_sonar-flutter)
@@ -28,7 +28,7 @@ A plugin to enable analysis of Dart and Flutter projects into SonarQube.
 | Complexity | YES (cyclomatic and cognitive)                                                     |
 | Syntax     | YES (Dart 3: records, patterns, class modifiers, ...)                              |
 
-The plugin is compiled for Java 17 and requires SonarQube Plugin API 13.4.3.4290 or newer (SonarQube Server 2026.1+ or SonarQube Community Build 26.1+).
+The plugin is compiled for Java 17 and declares SonarQube Plugin API 7.9.0 as its minimum runtime API. Compatibility is verified with SonarQube Community Build 25.10, 25.11, 25.12, 26.1, and 26.12. SonarQube 9.9 is not compatible with this release.
 
 ### Security rules
 
@@ -68,9 +68,9 @@ sonar.dart.analyzer.options.override=false
 
 ## Download
 
-Checkout the [Releases](https://github.com/insideapp-oss/sonar-flutter/releases) page.
+Checkout the [Releases](https://github.com/insideapp-fr/sonar-flutter/releases) page.
 
-Changelog is available [here](https://github.com/insideapp-oss/sonar-flutter/blob/develop/CHANGELOG.md).
+Changelog is available [here](https://github.com/insideapp-fr/sonar-flutter/blob/develop/CHANGELOG.md).
 
 ## Prerequisites
 
@@ -237,9 +237,9 @@ All options are configurable in the SonarQube UI, via `sonar-project.properties`
 
 Any help is welcome, and PRs will be greatly appreciated!
 
-Please read [CONTRIBUTING](https://github.com/insideapp-oss/sonar-flutter/blob/develop/CONTRIBUTING.md) for more information.
+Please read [CONTRIBUTING](https://github.com/insideapp-fr/sonar-flutter/blob/develop/CONTRIBUTING.md) for more information.
 
 
 ## License
 
-SonarQube Plugin for Flutter / Dart is released under the GNU LGPL v3 license. See the [LICENSE](https://github.com/insideapp-oss/sonar-flutter/blob/develop/LICENSE) file for more information.
+SonarQube Plugin for Flutter / Dart is released under the GNU LGPL v3 license. See the [LICENSE](https://github.com/insideapp-fr/sonar-flutter/blob/develop/LICENSE.md) file for more information.

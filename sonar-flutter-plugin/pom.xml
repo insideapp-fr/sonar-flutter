@@ -4,7 +4,7 @@
     <parent>
         <artifactId>sonar-flutter</artifactId>
         <groupId>fr.insideapp.sonarqube</groupId>
-        <version>0.5.3-SNAPSHOT</version>
+        <version>0.6.0</version>
     </parent>
     <modelVersion>4.0.0</modelVersion>
 
@@ -17,7 +17,7 @@
         <dependency>
             <groupId>fr.insideapp.sonarqube</groupId>
             <artifactId>dart-lang</artifactId>
-            <version>0.5.3-SNAPSHOT</version>
+            <version>0.6.0</version>
         </dependency>
 
     </dependencies>
@@ -34,7 +34,7 @@
                 <configuration>
                     <pluginClass>fr.insideapp.sonarqube.flutter.FlutterPlugin</pluginClass>
                     <pluginName>Flutter</pluginName>
-                    <pluginApiMinVersion>${sonar.plugin.api.version}</pluginApiMinVersion>
+                    <pluginApiMinVersion>${sonar.plugin.api.min.version}</pluginApiMinVersion>
                     <requireForLanguages>dart</requireForLanguages>
                 </configuration>
             </plugin>
