@@ -66,7 +66,7 @@
         <mockito.version>5.11.0</mockito.version>
         <ant.version>1.6</ant.version>
         <jproc.version>2.8.2</jproc.version>
-        <apache-commons.version>2.14.0</apache-commons.version>
+        <apache-commons.version>2.22.0</apache-commons.version>
         <apache-commons-lang3.version>3.18.0</apache-commons-lang3.version>
         <gson.version>2.8.9</gson.version>
         <guava.version>33.7.2-jre</guava.version>
@@ -163,7 +163,7 @@
             <dependency>
                 <groupId>com.fasterxml.jackson.core</groupId>
                 <artifactId>jackson-annotations</artifactId>
-                <version>2.18.11</version>
+                <version>2.23</version>
             </dependency>
             <dependency>
                 <groupId>com.google.code.gson</groupId>
