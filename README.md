@@ -22,7 +22,7 @@
 | **Syntax** | Supported | Highlighting & CPD tokens |
 | **MQR Mode** | Supported | Clean Code attributes & software quality impacts (SonarQube v26+) |
 
-**Compatible with:** SonarQube 7.9+ (MQR mode requires v26+)
+**Compatible with:** SonarQube Server 2026.1+ or SonarQube Community Build 26.1+.
 
 ---
 
