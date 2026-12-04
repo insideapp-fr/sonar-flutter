@@ -21,6 +21,7 @@ A plugin to enable analysis of Dart and Flutter projects into SonarQube.
 |------------|------------------------------------------------------------------------------------|
 | Size       | YES (lines, classes, functions, statements)                                        |
 | Issues     | YES ([dart analyze](https://dart.dev/tools/dart-analyze) rules)                    |
+| Riverpod   | YES ([riverpod_lint](https://pub.dev/packages/riverpod_lint) rules, see below)     |
 | Security   | YES (built-in Dart security rules, see below)                                      |
 | Tests      | YES                                                                                |
 | Coverage   | YES                                                                                |
@@ -46,6 +47,24 @@ The `Dart Security` repository (`dartsecurity`) adds the following rules, mapped
 | Sensitive data in logs   | Hotspot       | CWE-532 |
 | SQL injection            | Vulnerability | CWE-89  |
 | Command injection        | Vulnerability | CWE-78  |
+
+### Riverpod rules
+
+The `Riverpod Lint` repository (`riverpod_lint`) holds the 16 rules of [riverpod_lint](https://pub.dev/packages/riverpod_lint) 3.x.
+riverpod_lint is an analyzer plugin: its diagnostics are part of the `dart analyze` / `flutter analyze` output, and the plugin records them under this repository.
+
+To get them, enable riverpod_lint in the project's `analysis_options.yaml` and make the analysis use that file:
+
+```yaml
+# analysis_options.yaml
+plugins:
+  riverpod_lint: ^3.0.0
+```
+
+```properties
+# sonar-project.properties
+sonar.dart.analyzer.options.override=false
+```
 
 ## Download
 
@@ -131,7 +150,7 @@ To disable this behavior and use the existing`analysis_options.yaml` file instea
 
 ```
 # Use existing options to perform dartanalyzer analysis
-sonar.dart.analyzer.options.override=true
+sonar.dart.analyzer.options.override=false
 ```
 
 ### Multi-module sample

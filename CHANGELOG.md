@@ -16,10 +16,11 @@
 - New `Dart Security` rule repository: hardcoded credentials and encryption keys, cleartext HTTP, weak hash, insecure random, bad certificate trust, insecure storage, WebView JavaScript, sensitive data in logs, SQL injection and command injection.
 - Cognitive complexity metric, plus classes / functions / statements size metrics.
 - Migration to SonarQube Plugin API 13.4 (Java 17+).
+- New `Riverpod Lint` rule repository: [riverpod_lint](https://pub.dev/packages/riverpod_lint) 3.x diagnostics reported by `dart analyze` / `flutter analyze` are recorded (they were dropped before).
 
 #### Bug Fixes
 
-- None.
+- README: `sonar.dart.analyzer.options.override` must be set to `false` (not `true`) to keep the project's `analysis_options.yaml`.
 
 
 ## 0.5.2

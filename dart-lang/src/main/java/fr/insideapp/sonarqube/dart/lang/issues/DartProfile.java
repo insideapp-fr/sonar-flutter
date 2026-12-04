@@ -19,12 +19,12 @@ package fr.insideapp.sonarqube.dart.lang.issues;
 
 import fr.insideapp.sonarqube.dart.lang.Dart;
 import fr.insideapp.sonarqube.dart.lang.issues.dartanalyzer.DartAnalyzerRulesDefinition;
+import fr.insideapp.sonarqube.dart.lang.issues.riverpod.RiverpodLintRulesDefinition;
 import org.sonar.api.server.profile.BuiltInQualityProfilesDefinition;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
-import java.util.List;
 
 public class DartProfile implements BuiltInQualityProfilesDefinition {
 
@@ -37,23 +37,9 @@ public class DartProfile implements BuiltInQualityProfilesDefinition {
         profile.setDefault(true);
         RepositoryRuleParser repositoryRuleParser = new RepositoryRuleParser();
 
-        // dartanalyzer rules
-        try {
-            List<RepositoryRule> rules = repositoryRuleParser.parse(DartAnalyzerRulesDefinition.RULES_FILE);
-            for (RepositoryRule r: rules) {
-
-                if ( r.name == null || r.severity == null || r.type == null || r.description == null) {
-                    LOGGER.warn(String.format("Cannot add %s rule to dartanalyzer profile, rule data is missing in rules.json", r.key));
-                } else {
-                    if (r.active) {
-                        NewBuiltInActiveRule rule = profile.activateRule("dartanalyzer", r.key);
-                        rule.overrideSeverity(r.severity.name());
-                    }
-                }
-            }
-        } catch (IOException e) {
-            LOGGER.error("Failed to load dartanalyzer rules", e);
-        }
+        // Rules reported by the analyzer (built-in lints and analyzer plugins)
+        activateRules(profile, repositoryRuleParser, DartAnalyzerRulesDefinition.REPOSITORY_KEY, DartAnalyzerRulesDefinition.RULES_FILE);
+        activateRules(profile, repositoryRuleParser, RiverpodLintRulesDefinition.REPOSITORY_KEY, RiverpodLintRulesDefinition.RULES_FILE);
 
         // Security hotspots and vulnerabilities (plugin-native)
         final String securityRepo = fr.insideapp.sonarqube.dart.lang.issues.security.DartSecurityRulesDefinition.REPOSITORY_KEY;
@@ -68,5 +54,20 @@ public class DartProfile implements BuiltInQualityProfilesDefinition {
         profile.activateRule(DartLanguageRulesDefinition.REPOSITORY_KEY, DartLanguageRulesDefinition.COGNITIVE_COMPLEXITY);
 
         profile.done();
+    }
+
+    private static void activateRules(NewBuiltInQualityProfile profile, RepositoryRuleParser parser, String repositoryKey, String rulesFile) {
+        try {
+            for (RepositoryRule r : parser.parse(rulesFile)) {
+                if (r.name == null || r.severity == null || r.type == null || r.description == null) {
+                    LOGGER.warn("Cannot add {} rule to {} profile, rule data is missing in {}", r.key, repositoryKey, rulesFile);
+                } else if (r.active) {
+                    NewBuiltInActiveRule rule = profile.activateRule(repositoryKey, r.key);
+                    rule.overrideSeverity(r.severity.name());
+                }
+            }
+        } catch (IOException e) {
+            LOGGER.error("Failed to load {} rules", repositoryKey, e);
+        }
     }
 }
