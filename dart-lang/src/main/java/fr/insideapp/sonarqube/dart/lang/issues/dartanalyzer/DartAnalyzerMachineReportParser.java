@@ -31,7 +31,7 @@ import java.util.stream.Collectors;
  */
 public class DartAnalyzerMachineReportParser implements DartAnalyzerReportParser {
 
-    private static final Pattern PATTERN = Pattern.compile("^([A-Z]*)\\|([A-Z_]*)\\|([A-Z_]*)\\|(.*)\\|(\\d*)\\|(\\d*)\\|(\\d*)\\|(.*)$");
+    private static final Pattern PATTERN = Pattern.compile("^([A-Z]+)\\|([A-Z_]+)\\|([A-Z_]+)\\|((?>(?:\\\\\\||[^|]))*)\\|(\\d+)\\|(\\d+)\\|(\\d+)\\|((?>(?:\\\\\\||[^\\r\\n]))*)$");
 
     @Override
     public List<DartAnalyzerReportIssue> parse(String input) {

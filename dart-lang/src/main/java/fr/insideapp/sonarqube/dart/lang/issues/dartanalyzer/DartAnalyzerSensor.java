@@ -38,13 +38,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
-import static java.util.Arrays.asList;
-
 public class DartAnalyzerSensor implements Sensor {
     private static final Logger LOGGER = LoggerFactory.getLogger(DartAnalyzerSensor.class);
 
     public static final String ANALYZER_MODE = "sonar.dart.analyzer.mode";
-    public static final List<AnalyzerExecutable.Mode> ANALYZER_MODE_OPTIONS = asList(AnalyzerExecutable.Mode.values());
+    public static final List<AnalyzerExecutable.Mode> ANALYZER_MODE_OPTIONS = List.of(AnalyzerExecutable.Mode.values());
 
     public static final String ANALYZER_OPTIONS_OVERRIDE = "sonar.dart.analyzer.options.override";
     public static final String ANALYZER_OPTIONS_OVERRIDE_DEFAULT = "true";
@@ -52,7 +50,7 @@ public class DartAnalyzerSensor implements Sensor {
     public static final String ANALYZER_REPORT_PATH = "sonar.dart.analyzer.report.path";
 
     public static final String ANALYZER_OUTPUT_MODE = "sonar.dart.analyzer.report.mode";
-    public static final List<AnalyzerOutput.Mode> ANALYZER_OUTPUT_MODE_OPTIONS = asList(AnalyzerOutput.Mode.values());
+    public static final List<AnalyzerOutput.Mode> ANALYZER_OUTPUT_MODE_OPTIONS = List.of(AnalyzerOutput.Mode.values());
 
     @Override
     public void describe(SensorDescriptor sensorDescriptor) {

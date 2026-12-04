@@ -26,6 +26,30 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class FlutterTestReportParserTest {
 
     @Test
+    public void error_event_marks_test_as_failed() {
+        String input = "{\"suite\":{\"id\":0,\"path\":\"test/example_test.dart\"},\"type\":\"suite\"}\n"
+                + "{\"test\":{\"id\":1,\"name\":\"example\",\"suiteID\":0},\"type\":\"testStart\",\"time\":1}\n"
+                + "{\"testID\":1,\"error\":\"failure\",\"type\":\"error\",\"time\":2}";
+
+        List<FlutterUnitTestSuite> results = new FlutterTestReportParser().parse(input);
+
+        assertThat(results).hasSize(1);
+        assertThat(results.get(0).getFailureCount()).isEqualTo(1);
+    }
+
+    @Test
+    public void error_event_remains_failure_after_successful_test_done() {
+        String input = "{\"suite\":{\"id\":0,\"path\":\"test/example_test.dart\"},\"type\":\"suite\"}\n"
+                + "{\"test\":{\"id\":1,\"name\":\"example\",\"suiteID\":0},\"type\":\"testStart\",\"time\":1}\n"
+                + "{\"testID\":1,\"type\":\"error\",\"time\":2}\n"
+                + "{\"testID\":1,\"result\":\"success\",\"skipped\":false,\"hidden\":false,\"type\":\"testDone\",\"time\":3}";
+
+        List<FlutterUnitTestSuite> results = new FlutterTestReportParser().parse(input);
+
+        assertThat(results.get(0).getTests().get(0).getResult()).isEqualTo(FlutterUnitTest.STATUS_FAILURE);
+    }
+
+    @Test
     public void parse() {
 
         String input = "{\"protocolVersion\":\"0.1.1\",\"runnerVersion\":null,\"pid\":79619,\"type\":\"start\",\"time\":0}\r\n" +
@@ -44,29 +68,29 @@ public class FlutterTestReportParserTest {
         FlutterTestReportParser parser = new FlutterTestReportParser();
         List<FlutterUnitTestSuite> results = parser.parse(input);
 
-        assertThat(results.size()).isEqualTo(1);
-        assertThat(results.get(0).getTests().size()).isEqualTo(2);
+        assertThat(results).hasSize(1);
+        assertThat(results.get(0).getTests()).hasSize(2);
 
         assertThat(results.get(0).getCount()).isEqualTo(1);
         assertThat(results.get(0).getActualTests().size()).isEqualTo(1);
 
-        assertThat(results.get(0).getSkippedCount()).isEqualTo(0);
-        assertThat(results.get(0).getFailureCount()).isEqualTo(0);
-        assertThat(results.get(0).getErrorCount()).isEqualTo(0);
+        assertThat(results.get(0).getSkippedCount()).isZero();
+        assertThat(results.get(0).getFailureCount()).isZero();
+        assertThat(results.get(0).getErrorCount()).isZero();
 
         assertThat(results.get(0).getTests().get(0).getId()).isEqualTo(1);
         assertThat(results.get(0).getTests().get(0).getName()).isEqualTo("loading /Users/ggrousset/Desktop/inside_face/test/home_view_model_test.dart");
         assertThat(results.get(0).getTests().get(0).getTime()).isEqualTo(3658 - 2); // end - start
         assertThat(results.get(0).getTests().get(0).getResult()).isEqualTo("success");
-        assertThat(results.get(0).getTests().get(0).isSkipped()).isEqualTo(false);
-        assertThat(results.get(0).getTests().get(0).isHidden()).isEqualTo(true);
+        assertThat(results.get(0).getTests().get(0).isSkipped()).isFalse();
+        assertThat(results.get(0).getTests().get(0).isHidden()).isTrue();
 
         assertThat(results.get(0).getActualTests().get(0).getId()).isEqualTo(4);
         assertThat(results.get(0).getActualTests().get(0).getName()).isEqualTo("home_view_model Giving an image as input produce and output result");
         assertThat(results.get(0).getActualTests().get(0).getTime()).isEqualTo(5119 - 3669); // end - start
         assertThat(results.get(0).getActualTests().get(0).getResult()).isEqualTo("success");
-        assertThat(results.get(0).getActualTests().get(0).isSkipped()).isEqualTo(false);
-        assertThat(results.get(0).getActualTests().get(0).isHidden()).isEqualTo(false);
+        assertThat(results.get(0).getActualTests().get(0).isSkipped()).isFalse();
+        assertThat(results.get(0).getActualTests().get(0).isHidden()).isFalse();
     }
 
 }
