@@ -200,6 +200,9 @@
                                 <include>**/*.java</include>
                                 <include>**/*.groovy</include>
                             </includes>
+                            <excludes>
+                                <exclude>**/generated/**/*.java</exclude>
+                            </excludes>
                         </licenseSet>
                     </licenseSets>
                     <properties>
