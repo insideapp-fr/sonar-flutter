@@ -29,6 +29,21 @@ jobs:
       - name: Set version
         run: mvn versions:set -DnewVersion=$GIT_TAG_NAME
 
+      - name: Build changelog
+        id: build_changelog
+        env:
+          TAG_NAME: ${{ steps.tag_name.outputs.tag }}
+        run: |
+          {
+            echo 'changelog<<EOF'
+            awk -v tag="$TAG_NAME" '
+              $0 == "## " tag { capture=1 }
+              capture && /^## / && $0 != "## " tag { exit }
+              capture { print }
+            ' CHANGELOG.md
+            echo EOF
+          } >> "$GITHUB_OUTPUT"
+
       - name: Build
         run: mvn -B package --file pom.xml
 

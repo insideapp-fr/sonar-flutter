@@ -19,6 +19,28 @@
 - None.
 
 
+## 0.6.1
+
+#### Breaking
+
+- None.
+
+#### Experimental
+
+- None.
+
+#### Enhancements
+
+- None.
+
+#### Bug Fixes
+
+- Avoid SonarQube internal APIs when reporting Dart analyzer issue locations, restoring compatibility with SonarQube 26.x.
+- Keep legacy Dart lints in generated analyzer options for SDKs that still support them.
+- Generate analyzer options without diagnostic messages that Dart rejects as unknown lints, while ignoring SDK-specific lint compatibility warnings.
+- Update Maven dependencies, including Jackson, Commons IO, and jproc.
+
+
 ## 0.6.0
 
 #### Breaking
