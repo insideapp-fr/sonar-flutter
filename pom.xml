@@ -63,7 +63,7 @@
 
         <assertj.version>3.27.7</assertj.version>
         <junit.version>4.13.1</junit.version>
-        <mockito.version>5.11.0</mockito.version>
+        <mockito.version>5.25.0</mockito.version>
         <ant.version>1.6</ant.version>
         <jproc.version>2.8.2</jproc.version>
         <apache-commons.version>2.22.0</apache-commons.version>
