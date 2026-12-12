@@ -47,7 +47,8 @@ public class DartAnalyzerMachineReportParser implements DartAnalyzerReportParser
                         fields.get(3).trim(),
                         Integer.parseInt(fields.get(4).trim()),
                         Integer.parseInt(fields.get(5).trim()),
-                        Integer.parseInt(fields.get(6).trim())));
+                        Integer.parseInt(fields.get(6).trim()),
+                        fields.get(1)));
             } catch (NumberFormatException e) {
                 // Not a report record (a header or a stray message): skipped like any other line that does not fit.
             }

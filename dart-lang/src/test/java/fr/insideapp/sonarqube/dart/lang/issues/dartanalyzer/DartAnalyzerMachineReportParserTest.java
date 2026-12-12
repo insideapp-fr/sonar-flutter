@@ -59,6 +59,9 @@ public class DartAnalyzerMachineReportParserTest {
         assertRuleId(issues.get(1), RULE_ID_UNUSED_LOCAL_VARIABLE);
         assertMessage(issues.get(1), "The value of the local variable '_controller' isn't used.");
 
+        assertThat(issues.get(0).getCategory()).isEqualTo("LINT");
+        assertThat(issues.get(1).getCategory()).isEqualTo("HINT");
+        assertThat(issues.get(2).getCategory()).isEqualTo("COMPILE_TIME_ERROR");
         assertRuleId(issues.get(2), "missing_default_value_for_parameter");
         assertRuleId(issues.get(3), "dead_null_aware_expression");
 

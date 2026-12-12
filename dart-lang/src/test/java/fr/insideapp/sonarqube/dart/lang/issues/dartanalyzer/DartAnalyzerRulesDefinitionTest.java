@@ -80,4 +80,16 @@ public class DartAnalyzerRulesDefinitionTest {
         // and the lints are still there
         assertThat(repository.rule("always_declare_return_types")).isNotNull();
     }
+
+    @Test
+    public void defineIncludesTheFallbackRules() {
+        RulesDefinition.Context context = new RulesDefinition.Context();
+        new DartAnalyzerRulesDefinition().define(context);
+        RulesDefinition.Repository repository = context.repository("dartanalyzer");
+
+        for (String key : new String[]{"fallback_lint", "fallback_hint", "fallback_warning", "fallback_error"}) {
+            assertThat(repository.rule(key)).as(key).isNotNull();
+        }
+        assertThat(repository.rule("fallback_error").type()).isEqualTo(RuleType.BUG);
+    }
 }

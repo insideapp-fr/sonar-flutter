@@ -54,6 +54,8 @@ public class FlutterAnalyzerReportParserTest {
         assertRuleId(issues.get(1), "always_specify_types");
         assertMessage(issues.get(1), "Specify type annotations");
 
+        assertThat(issues.get(0).getCategory()).isEqualTo("info");
+
         assertFilePath(issues.get(2), FILE_PATH);
         assertLineNumber(issues.get(2), 23);
         assertRuleId(issues.get(2), "unnecessary_final");

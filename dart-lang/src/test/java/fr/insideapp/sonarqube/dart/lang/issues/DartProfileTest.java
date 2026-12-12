@@ -63,5 +63,6 @@ public class DartProfileTest {
         BuiltInQualityProfilesDefinition.BuiltInQualityProfile profile = context.profile("dart", "dartanalyzer");
         assertThat(profile.rule(org.sonar.api.rule.RuleKey.of("dartanalyzer", "dead_code"))).isNotNull();
         assertThat(profile.rule(org.sonar.api.rule.RuleKey.of("dartanalyzer", "deprecated_member_use"))).isNotNull();
+        assertThat(profile.rule(org.sonar.api.rule.RuleKey.of("dartanalyzer", "fallback_error"))).isNotNull();
     }
 }

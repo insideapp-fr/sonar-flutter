@@ -64,6 +64,8 @@ $ python scripts/generateAnalyzerRules.py 3.13.7
 
 Lints already defined in `rules.json` are left out, and the generated file is meant to be committed as it is: there is nothing to fill in by hand.
 
+A diagnostic code that is in none of the rule files (a code added by a newer Dart SDK, a compile error) is recorded on one of the four rules of `fallback-rules.json`, with the code at the start of the message, so that SonarQube does not drop the issue. The sensor logs the codes that fell back: regenerate the rule files for the Dart SDK in use when that happens.
+
 ### Filling rules information
 
 Eventhough updating rule repository file is mostly automatic, some data related to rules cannot be automatically computed.
