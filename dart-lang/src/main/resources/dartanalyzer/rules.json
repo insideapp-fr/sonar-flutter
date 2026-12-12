@@ -2841,5 +2841,140 @@
                 "severity": "LOW"
             }
         ]
+    },
+    {
+        "key": "async_return_with_no_await",
+        "name": "Async return with no await",
+        "severity": "MAJOR",
+        "description": "<p>Return with no await.</p>\n<p><strong>DO</strong> use <code>await</code> when returning a <code>Future</code> from an <code>async</code> function.</p>\n<p><strong>BAD:</strong></p>\n<pre>\nFuture&lt;String&gt; futureString(Future&lt;String&gt; value) async {\n  return value;\n}\nFuture&lt;int&gt; futureInt(Future&lt;int&gt; value) async =&gt; value;\n</pre>\n<p><strong>GOOD:</strong></p>\n<pre>\nFuture&lt;String&gt; futureString(Future&lt;String&gt; value) async {\n  return await value;\n}\nFuture&lt;int&gt; futureInt(Future&lt;int&gt; value) =&gt; value;\n</pre>",
+        "type": "CODE_SMELL",
+        "debt": "5min",
+        "active": true
+    },
+    {
+        "key": "empty_container_bodies",
+        "name": "Empty container bodies",
+        "severity": "MINOR",
+        "description": "<p>Use `;` instead of `{}` for empty container bodies.</p>\n<p>Use <code>;</code> instead of <code>{}</code> for empty container (class, enum, etc.) bodies.</p>",
+        "type": "CODE_SMELL",
+        "debt": "1min",
+        "active": true
+    },
+    {
+        "key": "initialize_in_field_declaration",
+        "name": "Initialize in field declaration",
+        "severity": "MINOR",
+        "description": "<p>Initialize the field in the field's initializer.</p>\n<p>Initialize fields where they're declared when possible.</p>",
+        "type": "CODE_SMELL",
+        "debt": "1min",
+        "active": true
+    },
+    {
+        "key": "no_dynamic_casts",
+        "name": "No dynamic casts",
+        "severity": "MAJOR",
+        "description": "<p>Avoid implicit casts from `dynamic`.</p>\n<p><strong>DO</strong> avoid implicit casts from <code>dynamic</code>.</p>\n<p>Assigning a <code>dynamic</code>-typed expression to a non-<code>dynamic</code>, non-<code>Object?</code> target is a form of implicit casting. It is better to make such a cast explicit, so that it is visible to developers.</p>\n<p><strong>BAD:</strong></p>\n<pre>\nvoid f(dynamic x) {\n  int y = x;\n}\n</pre>\n<p><strong>GOOD:</strong></p>\n<pre>\nvoid f(dynamic x) {\n  int y = x as int;\n}\n</pre>",
+        "type": "CODE_SMELL",
+        "debt": "5min",
+        "active": true
+    },
+    {
+        "key": "no_raw_types",
+        "name": "No raw types",
+        "severity": "MAJOR",
+        "description": "<p>Avoid raw types.</p>\n<p><strong>DON'T</strong> use raw types.</p>\n<p>A raw type is a type annotation for a generic type which omits type arguments. Developers may mistakenly believe that the type arguments are inferred, but in fact each type parameter's bound is used, which can lead to lost type information.</p>\n<p><strong>BAD:</strong></p>\n<pre>\nList list = [1, 2, 3];\n</pre>\n<p><strong>GOOD:</strong></p>\n<pre>\nList&lt;int&gt; list = [1, 2, 3];\n</pre>",
+        "type": "CODE_SMELL",
+        "debt": "5min",
+        "active": true
+    },
+    {
+        "key": "no_runtimetype_tostring",
+        "name": "No runtimetype tostring",
+        "severity": "MINOR",
+        "description": "<p>Avoid calling `toString()` on `runtimeType`.</p>\n<p>Calling <code>toString</code> on a runtime type is a non-trivial operation that can negatively impact performance. It's better to avoid it.</p>\n<p><strong>BAD:</strong></p>\n<pre>\nclass A {\n  String toString() =&gt; '$runtimeType()';\n}\n</pre>\n<p><strong>GOOD:</strong></p>\n<pre>\nclass A {\n  String toString() =&gt; 'A()';\n}\n</pre>\n<p>This lint has some exceptions where performance is not a problem or where real type information is more important than performance:</p>\n<p>* in an assertion * in a throw expression * in a catch clause * in a mixin declaration * in an abstract class declaration</p>",
+        "type": "CODE_SMELL",
+        "debt": "1min",
+        "active": true
+    },
+    {
+        "key": "prefer_for_elements_to_map_fromiterable",
+        "name": "Prefer for elements to map fromiterable",
+        "severity": "MINOR",
+        "description": "<p>Prefer `for` elements when building maps from iterables.</p>\n<p>When building maps from iterables, it is preferable to use <code>for</code> elements.</p>\n<p>Using 'for' elements brings several benefits including:</p>\n<p>- Performance - Flexibility - Readability - Improved type inference - Improved interaction with null safety</p>\n<p><strong>BAD:</strong></p>\n<pre>\nMap&lt;String, WidgetBuilder&gt;.fromIterable(\n  kAllGalleryDemos,\n  key: (demo) =&gt; '${demo.routeName}',\n  value: (demo) =&gt; demo.buildRoute,\n);\n</pre>\n<p><strong>GOOD:</strong></p>\n<pre>\nreturn {\n  for (var demo in kAllGalleryDemos)\n    '${demo.routeName}': demo.buildRoute,\n};\n</pre>\n<p><strong>GOOD:</strong></p>\n<pre>\n// Map&lt;int, Student&gt; is not required, type is inferred automatically.\nfinal pizzaRecipients = {\n  ...studentLeaders,\n  for (var student in classG)\n    if (student.isPassing) student.id: student,\n};\n</pre>",
+        "type": "CODE_SMELL",
+        "debt": "1min",
+        "active": true
+    },
+    {
+        "key": "prefer_iterable_wheretype",
+        "name": "Prefer iterable wheretype",
+        "severity": "MINOR",
+        "description": "<p>Prefer to use `whereType` on iterable.</p>\n<p><strong>PREFER</strong> <code>iterable.whereType&lt;T&gt;()</code> over <code>iterable.where((e) =&gt; e is T)</code>.</p>\n<p><strong>BAD:</strong></p>\n<pre>\niterable.where((e) =&gt; e is MyClass);\n</pre>\n<p><strong>GOOD:</strong></p>\n<pre>\niterable.whereType&lt;MyClass&gt;();\n</pre>",
+        "type": "CODE_SMELL",
+        "debt": "1min",
+        "active": true
+    },
+    {
+        "key": "simple_directive_paths",
+        "name": "Simple directive paths",
+        "severity": "MINOR",
+        "description": "<p>Use simple directive paths.</p>\n<p><strong>PREFER</strong> simple directive paths.</p>\n<p>Using simple directive paths (avoiding redundant <code>./</code> or backtracking <code>../</code> segments) makes the code cleaner, more consistent, and easier to read. It also reduces the risk of confusion when resolving paths relative to the source file.</p>\n<p><strong>BAD:</strong></p>\n<pre>\nimport '../src/bar.dart';\n</pre>\n<p><strong>GOOD:</strong></p>\n<pre>\nimport 'bar.dart';\n</pre>",
+        "type": "CODE_SMELL",
+        "debt": "1min",
+        "active": true
+    },
+    {
+        "key": "unnecessary_const_in_enum_constructor",
+        "name": "Unnecessary const in enum constructor",
+        "severity": "MINOR",
+        "description": "<p>Don't use an explicit `const` in a generative enum constructor.</p>\n<p>Don't use an explicit <code>const</code> in a generative enum constructor. Generative enum constructors are implicitly <code>const</code>.</p>\n<p><strong>BAD:</strong></p>\n<pre>\nenum const E(final int i) {\n  a(1), b(2);\n}\n</pre>\n<pre>\nenum E {\n  a(1), b(2);\n\n  const E(this.i);\n\n  final int i;\n}\n</pre>\n<p><strong>GOOD:</strong></p>\n<pre>\nenum E(final int i) {\n  a(1), b(2);\n}\n</pre>\n<pre>\nenum E {\n  a(1), b(2);\n\n  E(this.i);\n\n  final int i;\n}\n</pre>",
+        "type": "CODE_SMELL",
+        "debt": "1min",
+        "active": true
+    },
+    {
+        "key": "unnecessary_primary_constructor_body",
+        "name": "Unnecessary primary constructor body",
+        "severity": "MINOR",
+        "description": "<p>Unnecessary primary constructor bodies can be removed.</p>\n<p>Don't include an empty primary constructor body.</p>\n<p><strong>BAD:</strong></p>\n<pre>\nclass C() {\n  this;\n}\n</pre>\n<p><strong>GOOD:</strong></p>\n<pre>\nclass C();\n</pre>",
+        "type": "CODE_SMELL",
+        "debt": "1min",
+        "active": true
+    },
+    {
+        "key": "unnecessary_type_name_in_constructor",
+        "name": "Unnecessary type name in constructor",
+        "severity": "MINOR",
+        "description": "<p>Don't use an explicit type name in a constructor.</p>\n<p>Don't include the type name in a constructor declaration. It isn't necessary, and the code is shorter and cleaner without it.</p>\n<p><strong>BAD:</strong></p>\n<pre>\nclass C {\n  C();\n  C.name();\n}\n</pre>\n<p><strong>GOOD:</strong></p>\n<pre>\nclass C {\n  new ();\n  new name();\n}\n</pre>",
+        "type": "CODE_SMELL",
+        "debt": "1min",
+        "active": true
+    },
+    {
+        "key": "use_declaring_parameters",
+        "name": "Use declaring parameters",
+        "severity": "MINOR",
+        "description": "<p>Use a declaring parameter.</p>\n<p>Use a declaring parameter everywhere it's valid to do so.</p>",
+        "type": "CODE_SMELL",
+        "debt": "1min",
+        "active": true
+    },
+    {
+        "key": "use_primary_constructors",
+        "name": "Use primary constructors",
+        "severity": "MINOR",
+        "description": "<p>Use a primary constructor.</p>\n<p>Use a primary constructor everywhere it's valid to do so.</p>",
+        "type": "CODE_SMELL",
+        "debt": "1min",
+        "active": false
+    },
+    {
+        "key": "var_with_no_type_annotation",
+        "name": "Var with no type annotation",
+        "severity": "MINOR",
+        "description": "<p>Avoid declaring parameters with `var` and no type annotation.</p>\n<p><strong>AVOID</strong> declaring parameters with <code>var</code> and no type annotation.</p>\n<p>Declaring formal parameters using <code>var</code> and no type annotation will be a compile-time error when primary constructors are enabled. This lint flags those parameters to ease migration.</p>\n<p><strong>BAD:</strong></p>\n<pre>\nvoid func(var x) { // LINT\n  print(x);\n}\n</pre>\n<p><strong>GOOD:</strong></p>\n<pre>\nvoid func(String x) { // OK\n  print(x);\n}\n</pre>\n<p><strong>BAD:</strong></p>\n<pre>\n[1, 4, 6, 8].forEach((var value) =&gt; print(value + 2)); // LINT\n</pre>\n<p><strong>GOOD:</strong></p>\n<pre>\n[1, 4, 6, 8].forEach((value) =&gt; print(value + 2)); // OK\n</pre>",
+        "type": "CODE_SMELL",
+        "debt": "1min",
+        "active": false
     }
 ]

@@ -23,6 +23,11 @@ import org.sonar.api.rules.CleanCodeAttribute;
 import org.sonar.api.rules.RuleType;
 import org.sonar.api.server.rule.RulesDefinition;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class DartAnalyzerRulesDefinitionTest {
@@ -91,5 +96,30 @@ public class DartAnalyzerRulesDefinitionTest {
             assertThat(repository.rule(key)).as(key).isNotNull();
         }
         assertThat(repository.rule("fallback_error").type()).isEqualTo(RuleType.BUG);
+    }
+
+    @Test
+    public void defineIncludesTheLintsOfRecentSdks() {
+        RulesDefinition.Context context = new RulesDefinition.Context();
+        new DartAnalyzerRulesDefinition().define(context);
+        RulesDefinition.Repository repository = context.repository("dartanalyzer");
+
+        // The analyzer reports the code in lower case, and the rule key must match it.
+        for (String key : new String[]{"no_runtimetype_tostring", "prefer_iterable_wheretype", "async_return_with_no_await", "use_null_aware_elements"}) {
+            assertThat(repository.rule(key)).as(key).isNotNull();
+        }
+    }
+
+    @Test
+    public void analysisOptionsEnableTheLintsOfRecentSdks() throws IOException {
+        // A lint that is not listed in the analysis_options.yaml handed to the analyzer is never run.
+        List<String> options;
+        try (InputStream in = getClass().getResourceAsStream("/dartanalyzer/analysis_options.yaml")) {
+            assertThat(in).isNotNull();
+            options = List.of(new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\\R"));
+        }
+
+        assertThat(options).contains("    - always_declare_return_types", "    - use_null_aware_elements",
+                "    - unnecessary_underscores", "    - no_runtimetype_tostring", "    - async_return_with_no_await");
     }
 }

@@ -18,6 +18,8 @@
 #### Bug Fixes
 
 - Machine report parser: read the file path and the message with the Dart SDK's escaping (a backslash makes the next character literal), so Windows paths and escaped pipes are read correctly and their issues are recorded.
+- 14 lints added to `rules.json` earlier (`use_null_aware_elements`, `unnecessary_underscores`, `omit_obvious_property_types` ...) were not in the `analysis_options.yaml` handed to the analyzer, so they never ran. They are now listed.
+- Lint list refreshed for Dart SDK 3.13.7: 15 lints were missing (`async_return_with_no_await`, `use_primary_constructors`, `no_raw_types` ...). `no_runtimetype_tostring`, `prefer_iterable_wheretype` and `prefer_for_elements_to_map_fromiterable` are added in lower case: the analyzer reports the code in lower case and the sensor looks the rule up that way, so the rules with an upper case letter in their key never matched.
 
 
 ## 0.6.1
