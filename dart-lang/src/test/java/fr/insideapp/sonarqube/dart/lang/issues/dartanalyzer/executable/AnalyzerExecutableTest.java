@@ -18,11 +18,15 @@
 package fr.insideapp.sonarqube.dart.lang.issues.dartanalyzer.executable;
 
 import fr.insideapp.sonarqube.dart.lang.issues.dartanalyzer.AnalyzerOutput;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.sonar.api.batch.sensor.SensorContext;
 import org.sonar.api.batch.sensor.internal.SensorContextTester;
 
 import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -70,5 +74,20 @@ public class AnalyzerExecutableTest {
         assertThat(new File(baseDir, ANALYSIS_OPTIONS)).exists();
     }
 
-}
+    @Rule
+    public TemporaryFolder tempDir = new TemporaryFolder();
 
+    @Test
+    public void analyzeShouldPutTheOriginalAnalysisOptionsBack() throws Exception {
+        File baseDir = tempDir.newFolder();
+        File options = new File(baseDir, ANALYSIS_OPTIONS);
+        Files.write(options.toPath(), "linter: {rules: [avoid_print]}".getBytes(StandardCharsets.UTF_8));
+        SensorContext context = SensorContextTester.create(baseDir);
+
+        new DummyAnalyzerExecutable(context).analyze();
+
+        assertThat(new String(Files.readAllBytes(options.toPath()), StandardCharsets.UTF_8)).isEqualTo("linter: {rules: [avoid_print]}");
+        assertThat(new File(baseDir, ANALYSIS_OPTIONS + ".sonar")).doesNotExist();
+    }
+
+}

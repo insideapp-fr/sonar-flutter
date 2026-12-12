@@ -17,36 +17,60 @@
  */
 package fr.insideapp.sonarqube.dart.lang.issues.dartanalyzer;
 
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 /**
  * A machine readable output. The format is:
  * 'SEVERITY|TYPE|ERROR_CODE|FILE_PATH|LINE|COLUMN|LENGTH|ERROR_MESSAGE'
- * Note that the pipe character is escaped with backslashes for the file path and error message fields.
+ * The Dart SDK escapes every backslash (as two) and every pipe (as a backslash and a pipe) in the file path and error
+ * message fields, so a Windows path arrives as D:\\Projects\\app\\lib\\main.dart. Lines end with the line separator of
+ * the machine that ran the analyzer, which need not be the one parsing the report, so any line break ends a record.
  */
 public class DartAnalyzerMachineReportParser implements DartAnalyzerReportParser {
 
-    private static final Pattern PATTERN = Pattern.compile("^([A-Z]+)\\|([A-Z_]+)\\|([A-Z_]+)\\|((?>(?:\\\\\\||[^|]))*)\\|(\\d+)\\|(\\d+)\\|(\\d+)\\|((?>(?:\\\\\\||[^\\r\\n]))*)$");
+    private static final int FIELD_COUNT = 8;
 
     @Override
     public List<DartAnalyzerReportIssue> parse(String input) {
-        return Arrays.stream(input.split("\\R"))
-                .map(PATTERN::matcher)
-                .filter(Matcher::matches)
-                .map(matcher -> {
-                    String ruleId = matcher.group(3).trim().toLowerCase(Locale.ROOT);
-                    String filePath = matcher.group(4).trim().replace("\\\\|", "|");
-                    int lineNum = Integer.parseInt(matcher.group(5).trim());
-                    int columnNum = Integer.parseInt(matcher.group(6).trim());
-                    int length = Integer.parseInt(matcher.group(7).trim());
-                    String message = matcher.group(8).trim().replace("\\\\|", "|");
+        List<DartAnalyzerReportIssue> issues = new ArrayList<>();
+        for (String line : input.split("\\R")) {
+            List<String> fields = splitFields(line);
+            if (fields.size() != FIELD_COUNT) {
+                continue;
+            }
+            try {
+                issues.add(new DartAnalyzerReportIssue(
+                        fields.get(2).trim().toLowerCase(Locale.ROOT),
+                        fields.get(7).trim(),
+                        fields.get(3).trim(),
+                        Integer.parseInt(fields.get(4).trim()),
+                        Integer.parseInt(fields.get(5).trim()),
+                        Integer.parseInt(fields.get(6).trim())));
+            } catch (NumberFormatException e) {
+                // Not a report record (a header or a stray message): skipped like any other line that does not fit.
+            }
+        }
+        return issues;
+    }
 
-                    return new DartAnalyzerReportIssue(ruleId, message, filePath, lineNum, columnNum, length);
-                }).collect(Collectors.toList());
+    /** Splits on the pipes that are not escaped, removing the escaping: a backslash makes the next character literal. */
+    private static List<String> splitFields(String line) {
+        List<String> fields = new ArrayList<>();
+        StringBuilder current = new StringBuilder();
+        for (int i = 0; i < line.length(); i++) {
+            char c = line.charAt(i);
+            if (c == '\\' && i + 1 < line.length()) {
+                current.append(line.charAt(++i));
+            } else if (c == '|' && fields.size() < FIELD_COUNT - 1) {
+                fields.add(current.toString());
+                current.setLength(0);
+            } else {
+                current.append(c);
+            }
+        }
+        fields.add(current.toString());
+        return fields;
     }
 }

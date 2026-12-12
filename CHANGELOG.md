@@ -16,7 +16,7 @@
 
 #### Bug Fixes
 
-- None.
+- Machine report parser: read the file path and the message with the Dart SDK's escaping (a backslash makes the next character literal), so Windows paths and escaped pipes are read correctly and their issues are recorded.
 
 
 ## 0.6.1
