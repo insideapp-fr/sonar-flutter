@@ -27,23 +27,26 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
- * Rules repository whose rules are described in a JSON resource file
- * (see {@link RepositoryRule} for the format).
+ * Rules repository whose rules are described in one or more JSON resource files
+ * (see {@link RepositoryRule} for the format). When a rule key is defined in several files,
+ * the first definition is used.
  */
 public abstract class JsonRulesDefinition implements RulesDefinition {
     private static final Logger LOGGER = LoggerFactory.getLogger(JsonRulesDefinition.class);
 
     private final String repositoryKey;
     private final String repositoryName;
-    private final String rulesFile;
+    private final List<String> rulesFiles;
 
-    protected JsonRulesDefinition(String repositoryKey, String repositoryName, String rulesFile) {
+    protected JsonRulesDefinition(String repositoryKey, String repositoryName, String... rulesFiles) {
         this.repositoryKey = repositoryKey;
         this.repositoryName = repositoryName;
-        this.rulesFile = rulesFile;
+        this.rulesFiles = List.of(rulesFiles);
     }
 
     @Override
@@ -52,11 +55,13 @@ public abstract class JsonRulesDefinition implements RulesDefinition {
         RepositoryRuleParser repositoryRuleParser = new RepositoryRuleParser();
 
         try {
-            List<RepositoryRule> rules = repositoryRuleParser.parse(rulesFile);
-            for (RepositoryRule rule : rules) {
+            Set<String> defined = new HashSet<>();
+            for (RepositoryRule rule : repositoryRuleParser.parse(rulesFiles)) {
 
-                if (rule.name == null || rule.severity == null || rule.type == null || rule.description == null) {
-                    LOGGER.warn("Cannot load {} rule from {}, rule data is missing in {}", rule.key, repositoryKey, rulesFile);
+                if (!defined.add(rule.key)) {
+                    LOGGER.warn("Rule {} is defined more than once in the {} rule files, the first definition is used", rule.key, repositoryKey);
+                } else if (rule.name == null || rule.severity == null || rule.type == null || rule.description == null) {
+                    LOGGER.warn("Cannot load {} rule from {}, rule data is missing in {}", rule.key, repositoryKey, rulesFiles);
                 } else {
                     RulesDefinition.NewRule newRule = repository.createRule(rule.key)
                             .setName(rule.name)

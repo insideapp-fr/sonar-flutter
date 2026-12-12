@@ -20,6 +20,7 @@ package fr.insideapp.sonarqube.dart.lang.issues.dartanalyzer;
 import org.junit.Test;
 import org.sonar.api.issue.impact.SoftwareQuality;
 import org.sonar.api.rules.CleanCodeAttribute;
+import org.sonar.api.rules.RuleType;
 import org.sonar.api.server.rule.RulesDefinition;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -63,5 +64,20 @@ public class DartAnalyzerRulesDefinitionTest {
                     .as("Rule %s should have at least one default impact", rule.key())
                     .isNotEmpty();
         }
+    }
+
+    @Test
+    public void defineIncludesTheAnalyzerWarningsAndHints() {
+        RulesDefinition.Context context = new RulesDefinition.Context();
+        new DartAnalyzerRulesDefinition().define(context);
+        RulesDefinition.Repository repository = context.repository("dartanalyzer");
+
+        // These are not lints: without a rule of their own SonarQube drops the findings.
+        for (String key : new String[]{"dead_code", "unused_import", "unused_local_variable", "deprecated_member_use"}) {
+            assertThat(repository.rule(key)).as(key).isNotNull();
+        }
+        assertThat(repository.rule("dead_code").type()).isEqualTo(RuleType.CODE_SMELL);
+        // and the lints are still there
+        assertThat(repository.rule("always_declare_return_types")).isNotNull();
     }
 }

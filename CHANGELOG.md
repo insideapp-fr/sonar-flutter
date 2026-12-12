@@ -12,7 +12,7 @@
 
 #### Enhancements
 
-- None.
+- New `dartanalyzer` rules for the analyzer's own warnings and hints (`dead_code`, `unused_import`, `unused_local_variable`, `deprecated_member_use` ...): 145 rules from the Dart SDK 3.13.7 diagnostics, active in the built-in profile. `dart analyze` reported these findings but SonarQube dropped them, as no rule existed.
 
 #### Bug Fixes
 

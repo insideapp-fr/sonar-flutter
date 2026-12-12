@@ -19,12 +19,18 @@ package fr.insideapp.sonarqube.dart.lang.issues.dartanalyzer;
 
 import fr.insideapp.sonarqube.dart.lang.issues.JsonRulesDefinition;
 
+import java.util.List;
+
 public class DartAnalyzerRulesDefinition extends JsonRulesDefinition {
     public static final String REPOSITORY_KEY = "dartanalyzer";
     public static final String REPOSITORY_NAME = REPOSITORY_KEY;
+    /** The lints. */
     public static final String RULES_FILE = "/dartanalyzer/rules.json";
+    /** The warnings and hints of the analyzer itself (dead_code, unused_import ...), see scripts/generateAnalyzerRules.py. */
+    public static final String ANALYZER_RULES_FILE = "/dartanalyzer/analyzer-rules.json";
+    public static final List<String> RULES_FILES = List.of(RULES_FILE, ANALYZER_RULES_FILE);
 
     public DartAnalyzerRulesDefinition() {
-        super(REPOSITORY_KEY, REPOSITORY_NAME, RULES_FILE);
+        super(REPOSITORY_KEY, REPOSITORY_NAME, RULES_FILES.toArray(new String[0]));
     }
 }

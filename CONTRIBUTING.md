@@ -54,6 +54,16 @@ Use the following command to update the SwiftLint rules file:
 $ mvn groovy:execute -Dsource=scripts/updateDartAnalyzerRules.groovy
 ```
 
+### Analyzer warnings and hints update
+
+The lints above are only part of what `dart analyze` reports: its own warnings and hints (`dead_code`, `unused_import`, `deprecated_member_use` ...) are not lints. They are defined in `dart-lang/src/main/resources/dartanalyzer/analyzer-rules.json`, which is generated from the diagnostics of a Dart SDK release by a Python 3 script (it needs [PyYAML](https://pypi.org/project/PyYAML/) and the [GitHub CLI](https://cli.github.com/), unless the path to the SDK's `pkg/analyzer/messages.yaml` is given):
+
+```bash
+$ python scripts/generateAnalyzerRules.py 3.13.7
+```
+
+Lints already defined in `rules.json` are left out, and the generated file is meant to be committed as it is: there is nothing to fill in by hand.
+
 ### Filling rules information
 
 Eventhough updating rule repository file is mostly automatic, some data related to rules cannot be automatically computed.
