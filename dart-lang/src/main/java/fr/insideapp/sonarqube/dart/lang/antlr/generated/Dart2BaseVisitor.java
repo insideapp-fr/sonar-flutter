@@ -710,13 +710,6 @@ public class Dart2BaseVisitor<T> extends AbstractParseTreeVisitor<T> implements 
 	 * <p>The default implementation returns the result of calling
 	 * {@link #visitChildren} on {@code ctx}.</p>
 	 */
-	@Override public T visitMapLiteralEntry(Dart2Parser.MapLiteralEntryContext ctx) { return visitChildren(ctx); }
-	/**
-	 * {@inheritDoc}
-	 *
-	 * <p>The default implementation returns the result of calling
-	 * {@link #visitChildren} on {@code ctx}.</p>
-	 */
 	@Override public T visitElements(Dart2Parser.ElementsContext ctx) { return visitChildren(ctx); }
 	/**
 	 * {@inheritDoc}

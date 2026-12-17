@@ -71,8 +71,10 @@ initializedIdentifierList
 
 
 // 9 Functions
+// A class member already consumes its annotations. Only top-level and
+// local functions need metadata at their own declaration site.
 functionSignature
-  : metadata returnType? identifier formalParameterPart
+  : returnType? identifier formalParameterPart
   ;
 formalParameterPart
   : typeParameters? formalParameterList
@@ -137,8 +139,7 @@ defaultFormalParameter
   : normalFormalParameter ('=' expression)?
   ;
 defaultNamedParameter
-  : metadata 'required'? normalFormalParameter ('=' expression)?
-  | metadata 'required'? normalFormalParameter (':' expression)?
+  : metadata 'required'? normalFormalParameter (('=' | ':') expression)?
   ;
 
 // 10 Classes (updated for Dart 3 class modifiers)
@@ -149,11 +150,10 @@ classModifier
   | 'interface'
   | 'mixin'
   ;
+// Only the modifier order varies. Duplicating the body makes prediction
+// scan to the closing brace for every ordinary class.
 classDefinition
-  : metadata classModifier* 'abstract'? 'class' identifier typeParameters?
-    superclass? mixins? interfaces?
-    '{' (metadata classMemberDefinition)* '}'
-  | metadata 'abstract'? classModifier* 'class' identifier typeParameters?
+  : metadata ('abstract' classModifier* | classModifier+ 'abstract'?)? 'class' identifier typeParameters?
     superclass? mixins? interfaces?
     '{' (metadata classMemberDefinition)* '}'
   | metadata 'abstract'? 'class' mixinApplicationClass
@@ -565,20 +565,16 @@ listLiteral
 mapLiteral
   : 'const'? typeArguments? '{' elements? '}'
 ;
-mapLiteralEntry
-  : expression ':' expression
-  ;
 
 // Collection elements (spread, if, for - Dart 2.3+)
 elements
   : element (',' element)* ','?
   ;
 element
-  : mapLiteralEntry
-  | spreadElement
+  : spreadElement
   | ifElement
   | forElement
-  | expression
+  | expression (':' expression)?
   ;
 spreadElement
   : ('...' | '...?') expression
@@ -892,12 +888,11 @@ localVariableDeclaration
   ;
 // 17.4 Local Function Declaration
 localFunctionDeclaration
-  : functionSignature functionBody
+  : metadata functionSignature functionBody
   ;
 // 17.5 If (updated for Dart 3 if-case)
 ifStatement
-  : 'if' '(' expression ')' statement ('else' statement)?
-  | 'if' '(' expression 'case' pattern ('when' expression)? ')' statement ('else' statement)?
+  : 'if' '(' expression ('case' pattern ('when' expression)?)? ')' statement ('else' statement)?
   ;
 
 // 17.6 For for
@@ -1001,10 +996,10 @@ topLevelDefinition
   | extensionDeclaration
   | enumType
   | typeAlias
-  | 'external'? functionSignature ';'
+  | 'external'? metadata functionSignature ';'
   | 'external'? getterSignature ';'
   | 'external'? setterSignature ';'
-  | functionSignature functionBody
+  | metadata functionSignature functionBody
   | returnType? 'get' identifier functionBody
   | returnType? 'set' identifier formalParameterList functionBody
   | ('late'? 'final' | 'const') dtype? staticFinalDeclarationList ';'

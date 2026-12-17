@@ -605,12 +605,6 @@ public interface Dart2Visitor<T> extends ParseTreeVisitor<T> {
 	 */
 	T visitMapLiteral(Dart2Parser.MapLiteralContext ctx);
 	/**
-	 * Visit a parse tree produced by {@link Dart2Parser#mapLiteralEntry}.
-	 * @param ctx the parse tree
-	 * @return the visitor result
-	 */
-	T visitMapLiteralEntry(Dart2Parser.MapLiteralEntryContext ctx);
-	/**
 	 * Visit a parse tree produced by {@link Dart2Parser#elements}.
 	 * @param ctx the parse tree
 	 * @return the visitor result

@@ -24,6 +24,8 @@ import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.RecognitionException;
 import org.antlr.v4.runtime.Recognizer;
+import org.antlr.v4.runtime.Token;
+import org.antlr.v4.runtime.atn.DecisionInfo;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -331,5 +333,79 @@ public class Dart3SyntaxParsingTest {
             "    return Text(label);\n" +
             "  }\n" +
             "}\n");
+    }
+
+    @Test
+    public void nestedWidgetsDoNotRequirePredictingAnEntireClass() {
+        String source = """
+                class Demo extends StatelessWidget {
+                  @override
+                  Widget build(BuildContext context) {
+                    return Scaffold(
+                      appBar: AppBar(title: const Text('Demo')),
+                      body: Center(
+                        child: Column(
+                          children: <Widget>[
+                            Card(child: Padding(padding: EdgeInsets.all(8), child: Text('1'))),
+                            Card(child: Padding(padding: EdgeInsets.all(8), child: Text('2'))),
+                            Card(child: Padding(padding: EdgeInsets.all(8), child: Text('3'))),
+                            Card(child: Padding(padding: EdgeInsets.all(8), child: Text('4'))),
+                          ],
+                        ),
+                      ),
+                    );
+                  }
+                }
+                """;
+        CommonTokenStream tokens = new CommonTokenStream(new Dart2Lexer(CharStreams.fromString(source)));
+        Dart2Parser parser = new Dart2Parser(tokens);
+        parser.setProfile(true);
+        parser.compilationUnit();
+        assertThat(parser.getNumberOfSyntaxErrors()).isZero();
+        assertThat(tokens.LA(1)).isEqualTo(Token.EOF);
+
+        // A lookahead bound catches speculative parsing even on fast CI machines.
+        // On this fixture the original class decision inspected all 150 tokens.
+        for (DecisionInfo decision : parser.getParseInfo().getDecisionInfo()) {
+            int rule = parser.getATN().getDecisionState(decision.decision).ruleIndex;
+            if (!parser.getRuleNames()[rule].equals("classDefinition")) {
+                continue;
+            }
+            assertThat(Math.max(decision.SLL_MaxLook, decision.LL_MaxLook))
+                    .as("lookahead for %s", parser.getRuleNames()[rule])
+                    .isLessThan(32L);
+        }
+    }
+
+    @Test
+    public void blockClosuresCanBeInvokedImmediatelyAndArrowBodiesCanChainCalls() {
+        assertParses("""
+                void f(List<int> items) {
+                  assert(() { return items.isNotEmpty; }());
+                  final names = items.map((i) => i.toString().trim()).toList();
+                  final values = <String, int>{for (final i in items) i.toString(): i};
+                  values[names.first] = items.first;
+                  values[names.last]++;
+                }
+                """);
+    }
+
+    @Test
+    public void invalidAssignmentAndIncrementTargetsStillReportErrors() {
+        assertThat(syntaxErrors("void f(int x) { 1 = x; }")).isNotEmpty();
+        assertThat(syntaxErrors("void f(int x) { (x + 1)++; }")).isNotEmpty();
+    }
+
+    @Test
+    public void classHeadersAndFunctionAnnotationsStillParse() {
+        assertParses("""
+                abstract interface class A { void run(); }
+                abstract base class B implements A {
+                  @override
+                  void run() { @deprecated void local() {} local(); }
+                }
+                abstract class C = Object with M;
+                @deprecated void topLevel() {}
+                """);
     }
 }

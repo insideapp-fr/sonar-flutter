@@ -1204,18 +1204,6 @@ public class Dart2BaseListener implements Dart2Listener {
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterMapLiteralEntry(Dart2Parser.MapLiteralEntryContext ctx) { }
-	/**
-	 * {@inheritDoc}
-	 *
-	 * <p>The default implementation does nothing.</p>
-	 */
-	@Override public void exitMapLiteralEntry(Dart2Parser.MapLiteralEntryContext ctx) { }
-	/**
-	 * {@inheritDoc}
-	 *
-	 * <p>The default implementation does nothing.</p>
-	 */
 	@Override public void enterElements(Dart2Parser.ElementsContext ctx) { }
 	/**
 	 * {@inheritDoc}
