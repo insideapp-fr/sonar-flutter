@@ -25,6 +25,10 @@ import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.Token;
+import org.antlr.v4.runtime.atn.ATN;
+import org.antlr.v4.runtime.atn.ParserATNSimulator;
+import org.antlr.v4.runtime.atn.PredictionContextCache;
+import org.antlr.v4.runtime.dfa.DFA;
 import org.antlr.v4.runtime.tree.ParseTree;
 import org.sonar.api.batch.fs.InputFile;
 
@@ -60,6 +64,14 @@ public class AntlrContext {
         stream.fill();
         final Dart2Parser parser = new Dart2Parser(stream);
         parser.removeErrorListeners();
+        // ANTLR shares both caches by default. Keep them local to the parser so
+        // completed files do not retain prediction state for the whole scan.
+        final ATN atn = parser.getATN();
+        final DFA[] decisions = new DFA[atn.getNumberOfDecisions()];
+        for (int i = 0; i < decisions.length; i++) {
+            decisions[i] = new DFA(atn.getDecisionState(i), i);
+        }
+        parser.setInterpreter(new ParserATNSimulator(parser, atn, decisions, new PredictionContextCache()));
         final ParseTree root = parser.compilationUnit();
         final SourceLine[] lines = linesProvider.getLines(linesStream, charset);
         return new AntlrContext(inputFile, stream, root, lines);

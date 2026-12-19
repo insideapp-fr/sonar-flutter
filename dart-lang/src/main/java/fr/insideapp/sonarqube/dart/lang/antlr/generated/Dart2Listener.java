@@ -998,16 +998,6 @@ public interface Dart2Listener extends ParseTreeListener {
 	 */
 	void exitMapLiteral(Dart2Parser.MapLiteralContext ctx);
 	/**
-	 * Enter a parse tree produced by {@link Dart2Parser#mapLiteralEntry}.
-	 * @param ctx the parse tree
-	 */
-	void enterMapLiteralEntry(Dart2Parser.MapLiteralEntryContext ctx);
-	/**
-	 * Exit a parse tree produced by {@link Dart2Parser#mapLiteralEntry}.
-	 * @param ctx the parse tree
-	 */
-	void exitMapLiteralEntry(Dart2Parser.MapLiteralEntryContext ctx);
-	/**
 	 * Enter a parse tree produced by {@link Dart2Parser#elements}.
 	 * @param ctx the parse tree
 	 */
