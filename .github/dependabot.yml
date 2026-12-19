@@ -16,3 +16,8 @@ updates:
     target-branch: "develop"
     schedule:
       interval: "weekly"
+    ignore:
+      - dependency-name: "org.sonarsource.api.plugin:sonar-plugin-api"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "org.sonarsource.api.plugin:sonar-plugin-api-test-fixtures"
+        update-types: ["version-update:semver-major"]
