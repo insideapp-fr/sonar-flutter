@@ -25,6 +25,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 public class DartProfile implements BuiltInQualityProfilesDefinition {
 
@@ -38,8 +41,8 @@ public class DartProfile implements BuiltInQualityProfilesDefinition {
         RepositoryRuleParser repositoryRuleParser = new RepositoryRuleParser();
 
         // Rules reported by the analyzer (built-in lints and analyzer plugins)
-        activateRules(profile, repositoryRuleParser, DartAnalyzerRulesDefinition.REPOSITORY_KEY, DartAnalyzerRulesDefinition.RULES_FILE);
-        activateRules(profile, repositoryRuleParser, RiverpodLintRulesDefinition.REPOSITORY_KEY, RiverpodLintRulesDefinition.RULES_FILE);
+        activateRules(profile, repositoryRuleParser, DartAnalyzerRulesDefinition.REPOSITORY_KEY, DartAnalyzerRulesDefinition.RULES_FILES);
+        activateRules(profile, repositoryRuleParser, RiverpodLintRulesDefinition.REPOSITORY_KEY, List.of(RiverpodLintRulesDefinition.RULES_FILE));
 
         // Security hotspots and vulnerabilities (plugin-native)
         final String securityRepo = fr.insideapp.sonarqube.dart.lang.issues.security.DartSecurityRulesDefinition.REPOSITORY_KEY;
@@ -56,11 +59,16 @@ public class DartProfile implements BuiltInQualityProfilesDefinition {
         profile.done();
     }
 
-    private static void activateRules(NewBuiltInQualityProfile profile, RepositoryRuleParser parser, String repositoryKey, String rulesFile) {
+    private static void activateRules(NewBuiltInQualityProfile profile, RepositoryRuleParser parser, String repositoryKey, List<String> rulesFiles) {
         try {
-            for (RepositoryRule r : parser.parse(rulesFile)) {
+            // A key defined in several files is a single rule, so it is activated once.
+            Set<String> seen = new HashSet<>();
+            for (RepositoryRule r : parser.parse(rulesFiles)) {
+                if (!seen.add(r.key)) {
+                    continue;
+                }
                 if (r.name == null || r.severity == null || r.type == null || r.description == null) {
-                    LOGGER.warn("Cannot add {} rule to {} profile, rule data is missing in {}", r.key, repositoryKey, rulesFile);
+                    LOGGER.warn("Cannot add {} rule to {} profile, rule data is missing in {}", r.key, repositoryKey, rulesFiles);
                 } else if (r.active) {
                     NewBuiltInActiveRule rule = profile.activateRule(repositoryKey, r.key);
                     rule.overrideSeverity(r.severity.name());

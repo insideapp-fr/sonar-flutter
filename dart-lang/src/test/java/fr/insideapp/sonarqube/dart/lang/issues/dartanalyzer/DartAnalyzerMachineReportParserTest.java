@@ -40,7 +40,7 @@ public class DartAnalyzerMachineReportParserTest {
                 + "INFO|HINT|UNUSED_LOCAL_VARIABLE|/some/path/lib/main.dart|69|42|17|The value of the local variable '_controller' isn't used.\n"
                 + "ERROR|COMPILE_TIME_ERROR|MISSING_DEFAULT_VALUE_FOR_PARAMETER|/some/path/lib/main.dart|26|19|13|The parameter 'dataTypeMulti' can't have a value of 'null' because of its type, but the implicit default value is 'null'.\n"
                 + "WARNING|STATIC_WARNING|DEAD_NULL_AWARE_EXPRESSION|/some/path/lib/main.dart|27|47|8|The left operand can't be null, so the right operand is never executed.\n"
-                + "INFO|HINT|DUMMY_RULE|/some/path/with/pipe/_\\\\|_/lib/main.dart|2|3|4|Some message with pipe _\\\\|_.";
+                + "INFO|HINT|DUMMY_RULE|/some/path/with/pipe/_\\|_/lib/main.dart|2|3|4|Some message with pipe _\\|_.";
 
         List<DartAnalyzerReportIssue> issues = parser.parse(input);
         assertThat(issues).hasSize(5);
@@ -59,6 +59,9 @@ public class DartAnalyzerMachineReportParserTest {
         assertRuleId(issues.get(1), RULE_ID_UNUSED_LOCAL_VARIABLE);
         assertMessage(issues.get(1), "The value of the local variable '_controller' isn't used.");
 
+        assertThat(issues.get(0).getCategory()).isEqualTo("LINT");
+        assertThat(issues.get(1).getCategory()).isEqualTo("HINT");
+        assertThat(issues.get(2).getCategory()).isEqualTo("COMPILE_TIME_ERROR");
         assertRuleId(issues.get(2), "missing_default_value_for_parameter");
         assertRuleId(issues.get(3), "dead_null_aware_expression");
 
@@ -69,6 +72,41 @@ public class DartAnalyzerMachineReportParserTest {
         assertRuleId(issues.get(4), "dummy_rule");
         assertMessage(issues.get(4), "Some message with pipe _|_.");
 
+    }
+
+    @Test
+    public void parseWindowsReportWithCrLfAndEscapedBackslashes() {
+        String input = "WARNING|STATIC_WARNING|DEAD_CODE|D:\\\\Projects\\\\app\\\\lib\\\\main.dart|8|3|12|Dead code.\r\n"
+                + "WARNING|STATIC_WARNING|UNUSED_IMPORT|D:\\\\Projects\\\\app\\\\lib\\\\main.dart|2|8|11|Unused import.\r\n";
+
+        List<DartAnalyzerReportIssue> issues = parser.parse(input);
+
+        assertThat(issues).hasSize(2);
+        assertFilePath(issues.get(0), "D:\\Projects\\app\\lib\\main.dart");
+        assertRuleId(issues.get(0), "dead_code");
+        assertMessage(issues.get(0), "Dead code.");
+        assertRuleId(issues.get(1), "unused_import");
+    }
+
+    @Test
+    public void parseKeepsAnEscapedBackslashAtTheEndOfAField() {
+        // A path ending in a backslash is escaped to two, directly followed by the field separator.
+        String input = "INFO|HINT|DUMMY_RULE|C:\\\\|2|3|4|Message ending with a backslash \\\\";
+
+        List<DartAnalyzerReportIssue> issues = parser.parse(input);
+
+        assertThat(issues).hasSize(1);
+        assertFilePath(issues.get(0), "C:\\");
+        assertMessage(issues.get(0), "Message ending with a backslash \\");
+    }
+
+    @Test
+    public void parseSkipsLinesThatAreNotRecords() {
+        String input = "Analyzing app...\n"
+                + "WARNING|STATIC_WARNING|DEAD_CODE|/p/lib/main.dart|x|3|12|Bad line number.\n"
+                + "WARNING|STATIC_WARNING|DEAD_CODE|/p/lib/main.dart|8|3|12|Good.\n";
+
+        assertThat(parser.parse(input)).hasSize(1);
     }
 
     private void assertFilePath(DartAnalyzerReportIssue issue, String expectedPath) {

@@ -22,6 +22,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -44,6 +45,17 @@ public class RepositoryRuleParser {
         }
         Reader reader = new InputStreamReader(is, StandardCharsets.UTF_8);
         return Arrays.asList(objectMapper.readValue(reader, RepositoryRule[].class));
+    }
+
+    /**
+     * @return the rules of all the given resources, in the order of the resources
+     */
+    public List<RepositoryRule> parse(List<String> resourceNames) throws IOException {
+        List<RepositoryRule> rules = new ArrayList<>();
+        for (String resourceName : resourceNames) {
+            rules.addAll(parse(resourceName));
+        }
+        return rules;
     }
 
 }

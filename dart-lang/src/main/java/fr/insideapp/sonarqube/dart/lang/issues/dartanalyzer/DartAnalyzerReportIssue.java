@@ -31,24 +31,47 @@ public class DartAnalyzerReportIssue {
     private final Integer lineNumber;
     private final Integer colNumber;
     private final Integer length;
+    /** The kind of diagnostic: the TYPE column of the machine report, or the severity word of the legacy output. */
+    private final String category;
 
     public DartAnalyzerReportIssue(String ruleId, String message, String filePath, Integer lineNumber) {
+        this(ruleId, message, filePath, lineNumber, null);
+    }
+
+    public DartAnalyzerReportIssue(String ruleId, String message, String filePath, Integer lineNumber, String category) {
         this.ruleId = ruleId;
         this.message = message;
         this.filePath = filePath;
         this.lineNumber = lineNumber;
         this.colNumber = null;
         this.length = null;
+        this.category = category;
     }
 
     public DartAnalyzerReportIssue(String ruleId, String message, String filePath,
                                    Integer lineNumber, Integer colNumber, Integer length) {
+        this(ruleId, message, filePath, lineNumber, colNumber, length, null);
+    }
+
+    public DartAnalyzerReportIssue(String ruleId, String message, String filePath,
+                                   Integer lineNumber, Integer colNumber, Integer length, String category) {
         this.ruleId = ruleId;
         this.message = message;
         this.filePath = filePath;
         this.lineNumber = lineNumber;
         this.colNumber = colNumber;
         this.length = length;
+        this.category = category;
+    }
+
+    /** A copy whose message starts with the given text (the diagnostic code, when the issue goes to a fallback rule). */
+    public DartAnalyzerReportIssue withMessagePrefix(String prefix) {
+        return new DartAnalyzerReportIssue(ruleId, prefix + message, filePath, lineNumber, colNumber, length, category);
+    }
+
+    /** @return the kind of diagnostic, or null when the report does not tell */
+    public String getCategory() {
+        return category;
     }
 
     public String getRuleId() {

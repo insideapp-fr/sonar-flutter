@@ -54,6 +54,10 @@ public class DartAnalyzerLegacyReportParserTest {
 		assertRuleId(issues.get(1), RULE_ID_UNUSED_LOCAL_VARIABLE);
 		assertMessage(issues.get(1), "The value of the local variable '_controller' isn't used.");
 
+		assertThat(issues.get(0).getCategory()).isEqualTo("lint");
+		assertThat(issues.get(1).getCategory()).isEqualTo("hint");
+		assertThat(issues.get(2).getCategory()).isEqualTo("info");
+
 		assertFilePath(issues.get(2), FILE_PATH);
 		assertLineNumber(issues.get(2), 61);
 		assertRuleId(issues.get(2), "flutter_style_todos");
