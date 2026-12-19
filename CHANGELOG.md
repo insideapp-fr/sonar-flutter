@@ -19,6 +19,26 @@
 - None.
 
 
+## 0.6.2
+
+#### Breaking
+
+- None.
+
+#### Experimental
+
+- None.
+
+#### Enhancements
+
+- None.
+
+#### Bug Fixes
+
+- Fix the Dart sensor slowness and `OutOfMemoryError` present since 0.6.0: prediction caches are released after each file and the grammar needs less lookahead ([#283](https://github.com/insideapp-fr/sonar-flutter/issues/283), [#284](https://github.com/insideapp-fr/sonar-flutter/pull/284)).
+- Update Guava to 33.8.0.
+
+
 ## 0.6.1
 
 #### Breaking
