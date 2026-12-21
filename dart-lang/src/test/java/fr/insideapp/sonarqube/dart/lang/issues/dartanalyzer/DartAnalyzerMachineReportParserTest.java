@@ -100,6 +100,23 @@ public class DartAnalyzerMachineReportParserTest {
         assertMessage(issues.get(0), "Message ending with a backslash \\");
     }
 
+    /**
+     * A multi-line message is one record: the SDK writes its line feed as \n and its carriage return as \r. A backslash
+     * followed by n or r in a path is an escaped backslash and a letter, not a line break.
+     */
+    @Test
+    public void parseRestoresEscapedLineBreaksInAMessage() {
+        String input = "WARNING|STATIC_WARNING|DEAD_CODE|/p/lib/main.dart|8|3|12|First line.\\nSecond line.\\r\\nThird line.\n"
+                + "WARNING|STATIC_WARNING|UNUSED_IMPORT|C:\\\\new\\\\readme.dart|2|8|11|Unused import.\n";
+
+        List<DartAnalyzerReportIssue> issues = parser.parse(input);
+
+        assertThat(issues).hasSize(2);
+        assertRuleId(issues.get(0), "dead_code");
+        assertMessage(issues.get(0), "First line.\nSecond line.\r\nThird line.");
+        assertFilePath(issues.get(1), "C:\\new\\readme.dart");
+    }
+
     @Test
     public void parseSkipsLinesThatAreNotRecords() {
         String input = "Analyzing app...\n"

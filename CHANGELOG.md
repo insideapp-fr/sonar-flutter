@@ -13,11 +13,11 @@
 #### Enhancements
 
 - New `dartanalyzer` rules for the analyzer's own warnings and hints (`dead_code`, `unused_import`, `unused_local_variable`, `deprecated_member_use` ...): 145 rules from the Dart SDK 3.13.7 diagnostics, active in the built-in profile. `dart analyze` reported these findings but SonarQube dropped them, as no rule existed.
-- Four fallback rules (`fallback_lint`, `fallback_hint`, `fallback_warning`, `fallback_error`) take the issues whose diagnostic code the plugin has no rule for (compile errors, codes newer than the rule files), which SonarQube used to drop silently. The code is at the start of the message, and the codes that fell back are logged.
+- Four fallback rules (`fallback_lint`, `fallback_hint`, `fallback_warning`, `fallback_error`) take the issues whose diagnostic code the plugin has no rule for (compile errors, codes newer than the rule files), which SonarQube used to drop silently. The code is at the start of the message, and the codes that fell back are logged. `fallback_error` is not activated in the built-in profile (a project analyzed without its dependencies or generated files can have many compile errors): it stays available to activate in your own profile.
 
 #### Bug Fixes
 
-- Machine report parser: read the file path and the message with the Dart SDK's escaping (a backslash makes the next character literal), so Windows paths and escaped pipes are read correctly and their issues are recorded.
+- Machine report parser: read the file path and the message with the Dart SDK's escaping (a backslash makes the next character literal), so Windows paths, escaped pipes and multi-line messages (a line feed or carriage return is written as `\n` or `\r`) are read correctly and their issues are recorded.
 - 14 lints added to `rules.json` earlier (`use_null_aware_elements`, `unnecessary_underscores`, `omit_obvious_property_types` ...) were not in the `analysis_options.yaml` handed to the analyzer, so they never ran. They are now listed.
 - Lint list refreshed for Dart SDK 3.13.7: 15 lints were missing (`async_return_with_no_await`, `use_primary_constructors`, `no_raw_types` ...). `no_runtimetype_tostring`, `prefer_iterable_wheretype` and `prefer_for_elements_to_map_fromiterable` are added in lower case: the analyzer reports the code in lower case and the sensor looks the rule up that way, so the rules with an upper case letter in their key never matched.
 

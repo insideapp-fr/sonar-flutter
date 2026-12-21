@@ -24,8 +24,9 @@ import java.util.Locale;
 /**
  * A machine readable output. The format is:
  * 'SEVERITY|TYPE|ERROR_CODE|FILE_PATH|LINE|COLUMN|LENGTH|ERROR_MESSAGE'
- * The Dart SDK escapes every backslash (as two) and every pipe (as a backslash and a pipe) in the file path and error
- * message fields, so a Windows path arrives as D:\\Projects\\app\\lib\\main.dart. Lines end with the line separator of
+ * The Dart SDK escapes every backslash (as two), every pipe (as a backslash and a pipe), every line feed (as a backslash
+ * and an n) and every carriage return (as a backslash and an r) in the file path and error message fields, so a
+ * Windows path arrives as D:\\Projects\\app\\lib\\main.dart and a two-line message stays on one record. Lines end with the line separator of
  * the machine that ran the analyzer, which need not be the one parsing the report, so any line break ends a record.
  */
 public class DartAnalyzerMachineReportParser implements DartAnalyzerReportParser {
@@ -56,14 +57,17 @@ public class DartAnalyzerMachineReportParser implements DartAnalyzerReportParser
         return issues;
     }
 
-    /** Splits on the pipes that are not escaped, removing the escaping: a backslash makes the next character literal. */
+    /**
+     * Splits on the pipes that are not escaped, removing the escaping: a backslash makes the next character literal,
+     * except that an n or an r after it stands for the line feed or carriage return the SDK replaced.
+     */
     private static List<String> splitFields(String line) {
         List<String> fields = new ArrayList<>();
         StringBuilder current = new StringBuilder();
         for (int i = 0; i < line.length(); i++) {
             char c = line.charAt(i);
             if (c == '\\' && i + 1 < line.length()) {
-                current.append(line.charAt(++i));
+                current.append(unescape(line.charAt(++i)));
             } else if (c == '|' && fields.size() < FIELD_COUNT - 1) {
                 fields.add(current.toString());
                 current.setLength(0);
@@ -73,5 +77,16 @@ public class DartAnalyzerMachineReportParser implements DartAnalyzerReportParser
         }
         fields.add(current.toString());
         return fields;
+    }
+
+    private static char unescape(char escaped) {
+        switch (escaped) {
+            case 'n':
+                return '\n';
+            case 'r':
+                return '\r';
+            default:
+                return escaped;
+        }
     }
 }

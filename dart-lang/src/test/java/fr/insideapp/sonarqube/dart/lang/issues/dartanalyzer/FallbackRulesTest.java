@@ -38,7 +38,7 @@ public class FallbackRulesTest {
     }
 
     @Test
-    public void everyFallbackRuleIsDefinedAndActive() {
+    public void everyFallbackRuleIsDefined() {
         for (String key : new String[]{FallbackRules.LINT, FallbackRules.HINT, FallbackRules.WARNING, FallbackRules.ERROR}) {
             assertThat(DartAnalyzerRulesDefinition.isDefined(key)).as(key).isTrue();
         }

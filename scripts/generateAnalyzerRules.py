@@ -39,17 +39,36 @@ def esc(text):
     return html.escape(text, quote=False)
 
 
+def clean_markup(text, code=False):
+    """Removes the SDK's own documentation markup, which means nothing to a SonarQube user.
+
+    [! !] marks the highlighted part of an example (everywhere). Outside examples, a reference link
+    [text][ref], inline link [text](url) or bare [text] (an unresolved reference such as [IEEE 754], outside a
+    `code span`) keeps only its text, and a template placeholder such as '#name' reads '<name>'.
+    """
+    text = text.replace("[!", "").replace("!]", "")
+    if not code:
+        text = re.sub(r"\[([^\]]+)\]\[[^\]]*\]", r"\1", text)
+        text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)
+        pieces = text.split("`")
+        for i in range(0, len(pieces), 2):
+            pieces[i] = re.sub(r"\[([^\]]+)\]", r"\1", pieces[i])
+        text = "`".join(pieces)
+        text = re.sub(r"(?:(?<![\w&])|(?<=\\u))#([A-Za-z_]\w*)", r"<\1>", text)
+    return text
+
+
 def to_html(entry):
-    parts = ["<p>" + esc(entry.get("problemMessage", "").strip()) + "</p>"]
+    parts = ["<p>" + esc(clean_markup(entry.get("problemMessage", "").strip())) + "</p>"]
     if entry.get("correctionMessage"):
-        parts.append("<p>" + esc(entry["correctionMessage"].strip()) + "</p>")
+        parts.append("<p>" + esc(clean_markup(entry["correctionMessage"].strip())) + "</p>")
     doc = entry.get("documentation") or ""
     in_code = False
     para = []
 
     def flush():
         if para:
-            text = esc(" ".join(para))
+            text = esc(clean_markup(" ".join(para)))
             text = re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
             text = re.sub(r"[*][*]([^*]+)[*][*]", r"<strong>\1</strong>", text)
             parts.append("<p>" + text + "</p>")
@@ -61,10 +80,10 @@ def to_html(entry):
             parts.append("</pre>" if in_code else "<pre>")
             in_code = not in_code
         elif in_code:
-            parts.append(esc(line))
+            parts.append(esc(clean_markup(line, code=True)))
         elif line.startswith("#"):
             flush()
-            parts.append("<h3>" + esc(line.lstrip("# ").strip()) + "</h3>")
+            parts.append("<h3>" + esc(clean_markup(line.lstrip("# ").strip())) + "</h3>")
         elif not line.strip():
             flush()
         else:
