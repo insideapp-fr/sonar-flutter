@@ -127,7 +127,7 @@
         <dependency>
             <groupId>org.sonarsource.sonarqube</groupId>
             <artifactId>sonar-plugin-api-impl</artifactId>
-            <version>10.3.0.82913</version>
+            <version>26.12.0.136340</version>
             <scope>test</scope>
         </dependency>
         <dependency>
