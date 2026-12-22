@@ -54,4 +54,17 @@ public class DartProfileTest {
         assertThat(profile.rule(org.sonar.api.rule.RuleKey.of("riverpod_lint", "provider_dependencies"))).isNotNull();
         assertThat(profile.rule(org.sonar.api.rule.RuleKey.of("dartanalyzer", "always_declare_return_types"))).isNotNull();
     }
+
+    /** Compile errors are recorded on fallback_error, which stays available but is off by default. */
+    @Test
+    public void profileActivatesTheAnalyzerWarningsAndHints() {
+        BuiltInQualityProfilesDefinition.Context context = new BuiltInQualityProfilesDefinition.Context();
+        new DartProfile().define(context);
+
+        BuiltInQualityProfilesDefinition.BuiltInQualityProfile profile = context.profile("dart", "dartanalyzer");
+        assertThat(profile.rule(org.sonar.api.rule.RuleKey.of("dartanalyzer", "dead_code"))).isNotNull();
+        assertThat(profile.rule(org.sonar.api.rule.RuleKey.of("dartanalyzer", "deprecated_member_use"))).isNotNull();
+        assertThat(profile.rule(org.sonar.api.rule.RuleKey.of("dartanalyzer", "fallback_warning"))).isNotNull();
+        assertThat(profile.rule(org.sonar.api.rule.RuleKey.of("dartanalyzer", "fallback_error"))).isNull();
+    }
 }

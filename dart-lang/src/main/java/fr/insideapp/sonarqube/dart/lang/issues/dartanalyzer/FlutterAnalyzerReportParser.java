@@ -39,7 +39,7 @@ public class FlutterAnalyzerReportParser implements DartAnalyzerReportParser {
                 String message = matcher.group(2).trim();
                 String ruleId = matcher.group(5).trim();
 
-                issues.add(new DartAnalyzerReportIssue(ruleId, message, filePath, lineNum));
+                issues.add(new DartAnalyzerReportIssue(ruleId, message, filePath, lineNum, matcher.group(1)));
             }
         }
         return issues;

@@ -65,4 +65,17 @@ public class RepositoryRuleParserTest {
         assertThat(repositoryRule2.type).isEqualTo(RepositoryRule.Type.VULNERABILITY);
         assertThat(repositoryRule2.debt).isEqualTo("15min");
     }
+
+    @Test
+    public void parseSeveralFiles() throws Throwable {
+        List<RepositoryRule> repositoryRules = parser.parse(List.of("/rules/rules.json", "/rules/rules.json"));
+
+        assertThat(repositoryRules).extracting(rule -> rule.key).containsExactly("rule1", "rule2", "rule1", "rule2");
+    }
+
+    @Test
+    public void parseSeveralFilesFailsWhenOneIsMissing() {
+        assertThatExceptionOfType(IOException.class).isThrownBy(() ->
+                parser.parse(List.of("/rules/rules.json", "/not/existing/file.json")));
+    }
 }

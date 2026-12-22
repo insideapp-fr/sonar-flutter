@@ -1,0 +1,38 @@
+[
+    {
+        "key": "fallback_lint",
+        "name": "Dart lint without a rule of its own",
+        "severity": "MINOR",
+        "description": "<p>The Dart analyzer reported a lint that this plugin has no rule for. The diagnostic code is at the start of the message.</p><p>It is the rule list that is missing the code (a diagnostic added to the Dart SDK after the list was generated, or a compile error), so this rule catches the issue until the list is regenerated for the current Dart SDK, see CONTRIBUTING.md.</p><p>A diagnostic whose own rule is deactivated in the quality profile is not reported here.</p>",
+        "type": "CODE_SMELL",
+        "debt": "10min",
+        "active": true
+    },
+    {
+        "key": "fallback_hint",
+        "name": "Dart hint without a rule of its own",
+        "severity": "MINOR",
+        "description": "<p>The Dart analyzer reported a hint that this plugin has no rule for. The diagnostic code is at the start of the message.</p><p>It is the rule list that is missing the code (a diagnostic added to the Dart SDK after the list was generated, or a compile error), so this rule catches the issue until the list is regenerated for the current Dart SDK, see CONTRIBUTING.md.</p><p>A diagnostic whose own rule is deactivated in the quality profile is not reported here.</p>",
+        "type": "CODE_SMELL",
+        "debt": "10min",
+        "active": true
+    },
+    {
+        "key": "fallback_warning",
+        "name": "Dart warning without a rule of its own",
+        "severity": "MAJOR",
+        "description": "<p>The Dart analyzer reported a warning that this plugin has no rule for. The diagnostic code is at the start of the message.</p><p>It is the rule list that is missing the code (a diagnostic added to the Dart SDK after the list was generated, or a compile error), so this rule catches the issue until the list is regenerated for the current Dart SDK, see CONTRIBUTING.md.</p><p>A diagnostic whose own rule is deactivated in the quality profile is not reported here.</p>",
+        "type": "CODE_SMELL",
+        "debt": "10min",
+        "active": true
+    },
+    {
+        "key": "fallback_error",
+        "name": "Dart error without a rule of its own",
+        "severity": "CRITICAL",
+        "description": "<p>The Dart analyzer reported an error (the code does not compile) that this plugin has no rule for. The diagnostic code is at the start of the message.</p><p>It is the rule list that is missing the code (a diagnostic added to the Dart SDK after the list was generated, or a compile error), so this rule catches the issue until the list is regenerated for the current Dart SDK, see CONTRIBUTING.md.</p><p>A diagnostic whose own rule is deactivated in the quality profile is not reported here.</p><p>This rule is not activated in the built-in quality profile, as a project analyzed without its dependencies or generated files can have many compile errors: activate it in your own profile to record them.</p>",
+        "type": "BUG",
+        "debt": "10min",
+        "active": false
+    }
+]

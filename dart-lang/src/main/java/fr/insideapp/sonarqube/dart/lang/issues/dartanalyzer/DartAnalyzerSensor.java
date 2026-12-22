@@ -37,7 +37,9 @@ import java.io.File;
 import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
+import java.util.TreeMap;
 
 public class DartAnalyzerSensor implements Sensor {
     private static final Logger LOGGER = LoggerFactory.getLogger(DartAnalyzerSensor.class);
@@ -112,7 +114,18 @@ public class DartAnalyzerSensor implements Sensor {
         return RuleKey.of(repository, key);
     }
 
-    private void recordIssues(SensorContext sensorContext, List<DartAnalyzerReportIssue> issues) {
+    /**
+     * SonarQube drops, without a message, an issue whose rule does not exist. A diagnostic code the plugin has no
+     * rule for (an error, or a code newer than the rule files) is therefore reported on the fallback rule of its
+     * category. A code that has a rule never falls back, even if the rule is deactivated in the quality profile.
+     */
+    static boolean hasRule(String ruleId) {
+        final String key = ruleId.toLowerCase(Locale.ROOT);
+        return RiverpodLintRulesDefinition.isRiverpodLintRule(key) || DartAnalyzerRulesDefinition.isDefined(key);
+    }
+
+    void recordIssues(SensorContext sensorContext, List<DartAnalyzerReportIssue> issues) {
+        final Map<String, Integer> fallbackCodes = new TreeMap<>();
         issues.forEach(issue -> {
             File file = sensorContext.fileSystem().resolvePath(issue.getFilePath());
             LOGGER.debug("Recording issue for {}", file.getAbsolutePath());
@@ -122,11 +135,26 @@ public class DartAnalyzerSensor implements Sensor {
                 LOGGER.warn("File not included in SonarQube {}", file.getAbsoluteFile());
             } else {
                 final InputFile inputFile = Objects.requireNonNull(sensorContext.fileSystem().inputFile(fp));
-                final org.sonar.api.batch.sensor.issue.NewIssue newIssue = sensorContext.newIssue()
-                        .forRule(ruleKeyFor(issue.getRuleId()));
-                newIssue.at(issue.toNewIssueLocationFor(newIssue, inputFile))
+                final boolean known = hasRule(issue.getRuleId());
+                final DartAnalyzerReportIssue recorded;
+                final RuleKey ruleKey;
+                if (known) {
+                    recorded = issue;
+                    ruleKey = ruleKeyFor(issue.getRuleId());
+                } else {
+                    final String code = issue.getRuleId().toLowerCase(Locale.ROOT);
+                    fallbackCodes.merge(code, 1, Integer::sum);
+                    recorded = issue.withMessagePrefix(code + ": ");
+                    ruleKey = RuleKey.of(DartAnalyzerRulesDefinition.REPOSITORY_KEY, FallbackRules.keyFor(issue.getCategory()));
+                }
+                final org.sonar.api.batch.sensor.issue.NewIssue newIssue = sensorContext.newIssue().forRule(ruleKey);
+                newIssue.at(recorded.toNewIssueLocationFor(newIssue, inputFile))
                         .save();
             }
         });
+        if (!fallbackCodes.isEmpty()) {
+            LOGGER.warn("{} issues have a diagnostic code the plugin has no rule for and were recorded on the fallback rules: {}",
+                    fallbackCodes.values().stream().mapToInt(Integer::intValue).sum(), fallbackCodes);
+        }
     }
 }

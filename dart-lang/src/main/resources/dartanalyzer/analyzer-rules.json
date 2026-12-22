@@ -1,0 +1,1307 @@
+[
+  {
+    "key": "assignment_of_do_not_store",
+    "name": "Assignment of do not store",
+    "severity": "MAJOR",
+    "description": "<p>'&lt;name&gt;' is marked 'doNotStore' and shouldn't be assigned to a field or top-level variable.</p>\n<p>Try removing the assignment.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when the value of a function (including methods and getters) that is explicitly or implicitly marked by the <code>doNotStore</code> annotation is stored in either a field or top-level variable.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the value of the function <code>f</code> is being stored in the top-level variable <code>x</code>:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\n@doNotStore\nint f() =&gt; 1;\n\nvar x = f();\n</pre>\n<h3>Common fixes</h3>\n<p>Replace references to the field or variable with invocations of the function producing the value.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "body_might_complete_normally_catch_error",
+    "name": "Body might complete normally catch error",
+    "severity": "MAJOR",
+    "description": "<p>This 'onError' handler must return a value assignable to '&lt;type&gt;', but ends without returning a value.</p>\n<p>Try adding a return statement.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when the closure passed to the <code>onError</code> parameter of the <code>Future.catchError</code> method is required to return a non-<code>null</code> value (because of the <code>Future</code>s type argument) but can implicitly return <code>null</code>.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the closure passed to the <code>catchError</code> method is required to return an <code>int</code> but doesn't end with an explicit <code>return</code>, causing it to implicitly return <code>null</code>:</p>\n<pre>\nvoid g(Future&lt;int&gt; f) {\n  f.catchError((e, st) {});\n}\n</pre>\n<h3>Common fixes</h3>\n<p>If the closure should sometimes return a non-<code>null</code> value, then add an explicit return to the closure:</p>\n<pre>\nvoid g(Future&lt;int&gt; f) {\n  f.catchError((e, st) {\n    return -1;\n  });\n}\n</pre>\n<p>If the closure should always return <code>null</code>, then change the type argument of the <code>Future</code> to be either <code>void</code> or <code>Null</code>:</p>\n<pre>\nvoid g(Future&lt;void&gt; f) {\n  f.catchError((e, st) {});\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "body_might_complete_normally_nullable",
+    "name": "Body might complete normally nullable",
+    "severity": "MAJOR",
+    "description": "<p>This function has a nullable return type of '&lt;returnType&gt;', but ends without returning a value.</p>\n<p>Try adding a return statement, or if no value is ever returned, try changing the return type to 'void'.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a method or function can implicitly return <code>null</code> by falling off the end. While this is valid Dart code, it's better for the return of <code>null</code> to be explicit.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the function <code>f</code> implicitly returns <code>null</code>:</p>\n<pre>\nString? f() {}\n</pre>\n<h3>Common fixes</h3>\n<p>If the return of <code>null</code> is intentional, then make it explicit:</p>\n<pre>\nString? f() {\n  return null;\n}\n</pre>\n<p>If the function should return a non-null value along that path, then add the missing return statement:</p>\n<pre>\nString? f() {\n  return '';\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "cast_from_null_always_fails",
+    "name": "Cast from null always fails",
+    "severity": "MAJOR",
+    "description": "<p>This cast always throws an exception because the expression always evaluates to 'null'.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when an expression whose type is <code>Null</code> is being cast to a non-nullable type.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because <code>n</code> is known to always be <code>null</code>, but it's being cast to a non-nullable type:</p>\n<pre>\nvoid f(Null n) {\n  n as int;\n}\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the unnecessary cast:</p>\n<pre>\nvoid f(Null n) {\n  n;\n}\n</pre>",
+    "type": "BUG",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "cast_from_nullable_always_fails",
+    "name": "Cast from nullable always fails",
+    "severity": "MAJOR",
+    "description": "<p>This cast will always throw an exception because the nullable local variable '&lt;name&gt;' is not assigned.</p>\n<p>Try giving it an initializer expression, or ensure that it's assigned on every execution path.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a local variable that has a nullable type hasn't been assigned and is cast to a non-nullable type. Because the variable hasn't been assigned it has the default value of <code>null</code>, causing the cast to throw an exception.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the variable <code>x</code> is cast to a non-nullable type (<code>int</code>) when it's known to have the value <code>null</code>:</p>\n<pre>\nvoid f() {\n  num? x;\n  x as int;\n  print(x);\n}\n</pre>\n<h3>Common fixes</h3>\n<p>If the variable is expected to have a value before the cast, then add an initializer or an assignment:</p>\n<pre>\nvoid f() {\n  num? x = 3;\n  x as int;\n  print(x);\n}\n</pre>\n<p>If the variable isn't expected to be assigned, then remove the cast:</p>\n<pre>\nvoid f() {\n  num? x;\n  print(x);\n}\n</pre>",
+    "type": "BUG",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "constant_pattern_never_matches_value_type",
+    "name": "Constant pattern never matches value type",
+    "severity": "MAJOR",
+    "description": "<p>The matched value type '&lt;matchedType&gt;' can never be equal to this constant of type '&lt;constantType&gt;'.</p>\n<p>Try a constant of the same type as the matched value type.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a constant pattern can never match the value it's being tested against because the type of the constant is known to never match the type of the value.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the type of the constant pattern <code>(true)</code> is <code>bool</code>, and the type of the value being matched (<code>x</code>) is <code>int</code>, and a Boolean can never match an integer:</p>\n<pre>\nvoid f(int x) {\n  if (x case true) {}\n}\n</pre>\n<h3>Common fixes</h3>\n<p>If the type of the value is correct, then rewrite the pattern to be compatible:</p>\n<pre>\nvoid f(int x) {\n  if (x case 3) {}\n}\n</pre>\n<p>If the type of the constant is correct, then rewrite the value to be compatible:</p>\n<pre>\nvoid f(bool x) {\n  if (x case true) {}\n}\n</pre>",
+    "type": "BUG",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "dead_code",
+    "name": "Dead code",
+    "severity": "MAJOR",
+    "description": "<p>Dead code.</p>\n<p>Try removing the code, or fixing the code before it so that it can be reached.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when code is found that won't be executed because execution will never reach the code.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the invocation of <code>print</code> occurs after the function has returned:</p>\n<pre>\nvoid f() {\n  return;\n  print('here');\n}\n</pre>\n<h3>Common fixes</h3>\n<p>If the code isn't needed, then remove it:</p>\n<pre>\nvoid f() {\n  return;\n}\n</pre>\n<p>If the code needs to be executed, then either move the code to a place where it will be executed:</p>\n<pre>\nvoid f() {\n  print('here');\n  return;\n}\n</pre>\n<p>Or, rewrite the code before it, so that it can be reached:</p>\n<pre>\nvoid f({bool skipPrinting = true}) {\n  if (skipPrinting) {\n    return;\n  }\n  print('here');\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "dead_code_catch_following_catch",
+    "name": "Dead code catch following catch",
+    "severity": "MAJOR",
+    "description": "<p>Dead code: Catch clauses after a 'catch (e)' or an 'on Object catch (e)' are never reached.</p>\n<p>Try reordering the catch clauses so that they can be reached, or removing the unreachable catch clauses.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a <code>catch</code> clause is found that can't be executed because it's after a <code>catch</code> clause of the form <code>catch (e)</code> or <code>on Object catch (e)</code>. The first <code>catch</code> clause that matches the thrown object is selected, and both of those forms will match any object, so no <code>catch</code> clauses that follow them will be selected.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic:</p>\n<pre>\nvoid f() {\n  try {\n    // ...\n  } catch (e) {\n  } on String {\n    // ...\n  }\n}\n</pre>\n<h3>Common fixes</h3>\n<p>If the clause should be selectable, then move the clause before the general clause:</p>\n<pre>\nvoid f() {\n  try {\n    // ...\n  } on String {\n    // ...\n  } catch (e) {\n    // ...\n  }\n}\n</pre>\n<p>If the clause doesn't need to be selectable, then remove it:</p>\n<pre>\nvoid f() {\n  try {\n    // ...\n  } catch (e) {\n    // ...\n  }\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "dead_code_on_catch_subtype",
+    "name": "Dead code on catch subtype",
+    "severity": "MAJOR",
+    "description": "<p>Dead code: This on-catch block won't be executed because '&lt;subtype&gt;' is a subtype of '&lt;supertype&gt;' and hence will have been caught already.</p>\n<p>Try reordering the catch clauses so that this block can be reached, or removing the unreachable catch clause.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a <code>catch</code> clause is found that can't be executed because it is after a <code>catch</code> clause that catches either the same type or a supertype of the clause's type. The first <code>catch</code> clause that matches the thrown object is selected, and the earlier clause always matches anything matchable by the highlighted clause, so the highlighted clause will never be selected.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic:</p>\n<pre>\nvoid f() {\n  try {\n    // ...\n  } on num {\n    // ...\n  } on int {\n    // ...\n  }\n}\n</pre>\n<h3>Common fixes</h3>\n<p>If the clause should be selectable, then move the clause before the general clause:</p>\n<pre>\nvoid f() {\n  try {\n    // ...\n  } on int {\n    // ...\n  } on num {\n    // ...\n  }\n}\n</pre>\n<p>If the clause doesn't need to be selectable, then remove it:</p>\n<pre>\nvoid f() {\n  try {\n    // ...\n  } on num {\n    // ...\n  }\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "deprecated_colon_for_default_value",
+    "name": "Deprecated colon for default value",
+    "severity": "MINOR",
+    "description": "<p>Using a colon as the separator before a default value is deprecated and will not be supported in language version 3.0 and later.</p>\n<p>Try replacing the colon with an equal sign.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a colon (<code>:</code>) is used as the separator before the default value of an optional named parameter. While this syntax is allowed, it is deprecated in favor of using an equal sign (<code>=</code>).</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because a colon is being used before the default value of the optional parameter <code>i</code>:</p>\n<pre>\nvoid f({int i : 0}) {}\n</pre>\n<h3>Common fixes</h3>\n<p>Replace the colon with an equal sign.</p>\n<pre>\nvoid f({int i = 0}) {}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "deprecated_export_use",
+    "name": "Deprecated export use",
+    "severity": "MAJOR",
+    "description": "<p>The ability to import '&lt;name&gt;' indirectly is deprecated.</p>\n<p>Try importing '&lt;name&gt;' directly.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when one library imports a name from a second library, and the second library exports the name from a third library but has indicated that it won't export the third library in the future.</p>\n<h3>Example</h3>\n<p>Given a library <code>a.dart</code> defining the class <code>A</code>:</p>\n<pre>\n%uri=\"lib/a.dart\"\nclass A {}\n</pre>\n<p>And a second library <code>b.dart</code> that exports <code>a.dart</code> but has marked the export as being deprecated:</p>\n<pre>\n%uri=\"lib/b.dart\"\nimport 'a.dart';\n\n@deprecated\nexport 'a.dart';\n</pre>\n<p>The following code produces this diagnostic because the class <code>A</code> won't be exported from <code>b.dart</code> in some future version:</p>\n<pre>\nimport 'b.dart';\n\nA? a;\n</pre>\n<h3>Common fixes</h3>\n<p>If the name is available from a different library that you can import, then replace the existing import with an import for that library (or add an import for the defining library if you still need the old import):</p>\n<pre>\nimport 'a.dart';\n\nA? a;\n</pre>\n<p>If the name isn't available, then look for instructions from the library author or contact them directly to find out how to update your code.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "deprecated_extend",
+    "name": "Deprecated extend",
+    "severity": "MAJOR",
+    "description": "<p>Extending '&lt;typeName&gt;' is deprecated.</p>\n<p>Try removing the 'extends' clause.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a class annotated with <code>@Deprecated.extend</code> is used in the <code>extends</code> clause of a class declaration.</p>\n<p>This annotation indicates that the ability to extend the annotated class is deprecated and will soon be removed. This change will likely be enforced by marking the class with <code>interface</code>, <code>final</code>, or <code>sealed</code>.</p>\n<h3>Example</h3>\n<p>If the library <code>p</code> defines a class annotated with <code>@Deprecated.extend</code>:</p>\n<pre>\n%uri=\"package:p/p.dart\"\n@Deprecated.extend()\nclass C {}\n</pre>\n<p>Then, in any library other than <code>p</code>, the following code produces this diagnostic:</p>\n<pre>\nimport 'package:p/p.dart';\n\nclass D extends C {}\n</pre>\n<h3>Common fixes</h3>\n<p>Follow any directions found in the <code>Deprecation.extend</code> annotation. Otherwise, remove the <code>extends</code> clause.</p>\n<pre>\nclass D {}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "deprecated_factory_method",
+    "name": "Deprecated factory method",
+    "severity": "MAJOR",
+    "description": "<p>Methods named 'factory' will become constructors when the primary_constructors feature is enabled.</p>\n<p>Try adding a return type or modifier before the method's name, or change the name of the method.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when the declaration of an instance method named <code>factory</code> is interpreted as a constructor declaration after the <code>primary_constructors</code> feature is enabled.</p>\n<p>This issue only affects declarations that lack a return type and where the method name is the first token or is preceded only by <code>external</code>, <code>augment</code>, or <code>augment external</code>. The <code>augment</code> and <code>augment external</code> keywords are valid only after the augmentations feature is enabled.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the instance method named <code>factory</code> has no return type or modifiers:</p>\n<pre>\n// @dart=3.10\nclass C {\n  factory() =&gt; C();\n}\n</pre>\n<h3>Common fixes</h3>\n<p>If the name can be changed, then rename the method:</p>\n<pre>\n// @dart=3.10\nclass C {\n  make() =&gt; C();\n}\n</pre>\n<p>If the name must remain <code>factory</code>, then add a return type:</p>\n<pre>\n// @dart=3.10\nclass C {\n  C factory() =&gt; C();\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "deprecated_implement",
+    "name": "Deprecated implement",
+    "severity": "MAJOR",
+    "description": "<p>Implementing '&lt;typeName&gt;' is deprecated.</p>\n<p>Try removing '&lt;typeName&gt;' from the 'implements' clause.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a class annotated with <code>@Deprecated.implement</code> is used in the <code>implements</code> clause of a class or enum declaration. This annotation indicates that the ability to implement the annotated class is deprecated and will soon be removed. This change will likely be enforced by marking the class with <code>interface</code>, <code>final</code>, or <code>sealed</code>.</p>\n<h3>Example</h3>\n<p>If the library <code>p</code> defines a class annotated with <code>@Deprecated.implement</code>:</p>\n<pre>\n%uri=\"package:p/p.dart\"\n@Deprecated.implement()\nclass C {}\n</pre>\n<p>Then, in any library other than <code>p</code>, the following code produces this diagnostic:</p>\n<pre>\nimport 'package:p/p.dart';\n\nclass D implements C {}\n</pre>\n<h3>Common fixes</h3>\n<p>Follow any directions found in the <code>Deprecation.implement</code> annotation. Otherwise, remove the <code>implements</code> clause.</p>\n<pre>\nclass D {}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "deprecated_instantiate",
+    "name": "Deprecated instantiate",
+    "severity": "MAJOR",
+    "description": "<p>Instantiating '&lt;typeName&gt;' is deprecated.</p>\n<p>Try instantiating a non-abstract class.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a class annotated with <code>@Deprecated.instantiate</code> is instantiated. This annotation indicates that instantiating the class is deprecated and will soon be removed. This change will likely be enforced by marking the class as <code>abstract</code> or <code>sealed</code>.</p>\n<h3>Example</h3>\n<p>If the library <code>p</code> defines a class annotated with <code>@Deprecated.instantiate</code>:</p>\n<pre>\n%uri=\"package:p/p.dart\"\n@Deprecated.instantiate()\nclass C {}\n</pre>\n<p>Then, in any library other than <code>p</code>, the following code produces this diagnostic:</p>\n<pre>\nimport 'package:p/p.dart';\n\nvar c = C();\n</pre>\n<h3>Common fixes</h3>\n<p>Follow any directions found in the <code>Deprecation.instantiate</code> annotation.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "deprecated_member_use",
+    "name": "Deprecated member use",
+    "severity": "MINOR",
+    "description": "<p>'&lt;name&gt;' is deprecated and shouldn't be used.</p>\n<p>Try replacing the use of the deprecated member with the replacement.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a deprecated library or class member is used in a different package.</p>\n<h3>Example</h3>\n<p>If the method <code>m</code> in the class <code>C</code> is annotated with <code>@deprecated</code>, then the following code produces this diagnostic:</p>\n<pre>\nvoid f(C c) {\n  c.m();\n}\n</pre>\n<h3>Common fixes</h3>\n<p>The documentation for declarations that are annotated with <code>@deprecated</code> should indicate what code to use in place of the deprecated code.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "deprecated_mixin",
+    "name": "Deprecated mixin",
+    "severity": "MAJOR",
+    "description": "<p>Mixing in '&lt;typeName&gt;' is deprecated.</p>\n<p>Try removing '&lt;typeName&gt;' from the 'with' clause.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a mixin class annotated with <code>@Deprecated.mixin</code> is used in the <code>with</code> clause of a class or enum declaration. This annotation indicates that using the annotated mixin is deprecated and will soon be removed. This change will likely be enforced by removing the <code>mixin</code> class modifier.</p>\n<h3>Example</h3>\n<p>If the library <code>p</code> defines a class annotated with <code>@Deprecated.mixin</code>:</p>\n<pre>\n%uri=\"package:p/p.dart\"\n@Deprecated.mixin()\nmixin class C {}\n</pre>\n<p>Then, in any library other than <code>p</code>, the following code produces this diagnostic:</p>\n<pre>\nimport 'package:p/p.dart';\n\nclass D with C {}\n</pre>\n<h3>Common fixes</h3>\n<p>Follow any directions found in the <code>Deprecation.mixin</code> annotation. Otherwise, remove the mixin class name from the <code>with</code> clause.</p>\n<pre>\nclass D {}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "deprecated_optional",
+    "name": "Deprecated optional",
+    "severity": "MAJOR",
+    "description": "<p>Omitting an argument for the '&lt;parameterName&gt;' parameter is deprecated.</p>\n<p>Try passing an argument for '&lt;parameterName&gt;'.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when an argument is omitted for an optional parameter annotated with <code>@Deprecated.optional</code>. This annotation indicates that omitting an argument for the parameter is deprecated, and the parameter will soon become required.</p>\n<h3>Example</h3>\n<p>Given a library <code>p</code> that defines a function with an optional parameter annotated with <code>@Deprecated.optional</code>:</p>\n<pre>\n%uri=\"package:p/p.dart\"\nvoid f({@Deprecated.optional() int a = 0}) {}\n</pre>\n<p>The following code produces this diagnostic, because the invocation doesn't pass a value for the parameter <code>a</code>:</p>\n<pre>\nimport 'package:p/p.dart';\n\nvoid g() {\n  f();\n}\n</pre>\n<h3>Common fixes</h3>\n<p>Follow any specific instructions provided in the <code>@Deprecated.optional</code> annotation.</p>\n<p>If no instructions are present, pass an appropriate argument for the corresponding parameter:</p>\n<pre>\nimport 'package:p/p.dart';\n\nvoid g() {\n  f(a: 0);\n}\n</pre>\n<p>Using the default value will preserve the current behavior of the code.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "deprecated_subclass",
+    "name": "Deprecated subclass",
+    "severity": "MAJOR",
+    "description": "<p>Subclassing '&lt;typeName&gt;' is deprecated.</p>\n<p>Try removing the 'extends' clause, or removing '&lt;typeName&gt;' from the 'implements' clause.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a class annotated with <code>@Deprecated.subclass</code> is used in the <code>extends</code> clause of a class declaration, or the <code>implements</code> clause of a class or enum declaration.</p>\n<p>This annotation indicates that extending or implementing the annotated class is deprecated and will soon be removed. This change will likely be enforced by marking the class with <code>final</code> or <code>sealed</code>.</p>\n<h3>Example</h3>\n<p>If the library <code>p</code> defines a class annotated with <code>@Deprecated.subclass</code>:</p>\n<pre>\n%uri=\"package:p/p.dart\"\n@Deprecated.subclass()\nclass C {}\n</pre>\n<p>Then, in any library other than <code>p</code>, the following code produces this diagnostic:</p>\n<pre>\nimport 'package:p/p.dart';\n\nclass D extends C {}\n</pre>\n<h3>Common fixes</h3>\n<p>Follow any specific instructions provided in the <code>@Deprecated.subclass</code> annotation. Otherwise, remove the relevant <code>extends</code> clause or remove the class name from the <code>implements</code> clause:</p>\n<pre>\nclass D {}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "deprecated_subtype_of_function",
+    "name": "Deprecated subtype of function",
+    "severity": "MAJOR",
+    "description": "<p>Extending 'Function' is deprecated.</p>\n<p>Try removing 'Function' from the 'extends' clause.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when the class <code>Function</code> is used in either the <code>extends</code>, <code>implements</code>, or <code>with</code> clause of a class or mixin. Using the class <code>Function</code> in this way has no semantic value, so it's effectively dead code.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because <code>Function</code> is used as the superclass of <code>F</code>:</p>\n<pre>\nclass F extends Function {}\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the class <code>Function</code> from whichever clause it's in, and remove the whole clause if <code>Function</code> is the only type in the clause:</p>\n<pre>\nclass F {}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "division_optimization",
+    "name": "Division optimization",
+    "severity": "MINOR",
+    "description": "<p>The operator x ~/ y is more efficient than (x / y).toInt().</p>\n<p>Try re-writing the expression to use the '~/' operator.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when the result of dividing two numbers is converted to an integer using <code>toInt</code>. Dart has a built-in integer division operator that is both more efficient and more concise.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the result of dividing <code>x</code> and <code>y</code> is converted to an integer using <code>toInt</code>:</p>\n<pre>\nint divide(int x, int y) =&gt; (x / y).toInt();\n</pre>\n<h3>Common fixes</h3>\n<p>Use the integer division operator (<code>~/</code>):</p>\n<pre>\nint divide(int x, int y) =&gt; x ~/ y;\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "doc_directive_argument_wrong_format",
+    "name": "Doc directive argument wrong format",
+    "severity": "MAJOR",
+    "description": "<p>The '&lt;argumentName&gt;' argument must be formatted as &lt;expectedFormat&gt;.</p>\n<p>Try formatting '&lt;argumentName&gt;' as &lt;expectedFormat&gt;.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "doc_directive_has_extra_arguments",
+    "name": "Doc directive has extra arguments",
+    "severity": "MAJOR",
+    "description": "<p>The '&lt;directive&gt;' directive has '&lt;actualCount&gt;' arguments, but only '&lt;expectedCount&gt;' are expected.</p>\n<p>Try removing the extra arguments.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "doc_directive_has_unexpected_named_argument",
+    "name": "Doc directive has unexpected named argument",
+    "severity": "MAJOR",
+    "description": "<p>The '&lt;directive&gt;' directive has an unexpected named argument, '&lt;argumentName&gt;'.</p>\n<p>Try removing the unexpected argument.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "doc_directive_missing_argument",
+    "name": "Doc directive missing argument",
+    "severity": "MAJOR",
+    "description": "<p>The '&lt;directive&gt;' directive is missing a '&lt;argumentName&gt;' argument.</p>\n<p>Try adding a '&lt;argumentName&gt;' argument before the closing '}'.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "doc_directive_missing_closing_brace",
+    "name": "Doc directive missing closing brace",
+    "severity": "MAJOR",
+    "description": "<p>Doc directive is missing a closing curly brace ('}').</p>\n<p>Try closing the directive with a curly brace.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "doc_directive_missing_closing_tag",
+    "name": "Doc directive missing closing tag",
+    "severity": "MAJOR",
+    "description": "<p>Doc directive is missing a closing tag.</p>\n<p>Try closing the directive with the appropriate closing tag, '&lt;tagName&gt;'.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "doc_directive_missing_opening_tag",
+    "name": "Doc directive missing opening tag",
+    "severity": "MAJOR",
+    "description": "<p>Doc directive is missing an opening tag.</p>\n<p>Try opening the directive with the appropriate opening tag, '&lt;tagName&gt;'.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "doc_directive_unknown",
+    "name": "Doc directive unknown",
+    "severity": "MAJOR",
+    "description": "<p>Doc directive '&lt;directive&gt;' is unknown.</p>\n<p>Try using one of the supported doc directives.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "doc_import_cannot_be_deferred",
+    "name": "Doc import cannot be deferred",
+    "severity": "MAJOR",
+    "description": "<p>Doc imports can't be deferred.</p>\n<p>Try removing the 'deferred' keyword.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a documentation import uses the <code>deferred</code> keyword.</p>\n<p>Documentation imports can't be deferred because deferring them wouldn't impact the size of the compiled code.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the documentation import has a <code>deferred</code> keyword:</p>\n<pre>\n// ignore:missing_prefix_in_deferred_import\n/// @docImport 'package:meta/meta.dart' deferred;\nlibrary;\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the <code>deferred</code> keyword:</p>\n<pre>\n/// @docImport 'package:meta/meta.dart';\nlibrary;\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "doc_import_cannot_have_combinators",
+    "name": "Doc import cannot have combinators",
+    "severity": "MAJOR",
+    "description": "<p>Doc imports can't have show or hide combinators.</p>\n<p>Try removing the combinator.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a documentation import has one or more <code>hide</code> or <code>show</code> combinators.</p>\n<p>Using combinators isn't supported for documentation imports.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the documentation import has a <code>show</code> combinator:</p>\n<pre>\n/// @docImport 'package:meta/meta.dart' show max;\nlibrary;\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the <code>hide</code> and <code>show</code> combinators:</p>\n<pre>\n/// @docImport 'package:meta/meta.dart';\nlibrary;\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "doc_import_cannot_have_configurations",
+    "name": "Doc import cannot have configurations",
+    "severity": "MAJOR",
+    "description": "<p>Doc imports can't have configurations.</p>\n<p>Try removing the configurations.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a documentation import has one or more <code>if</code> clauses.</p>\n<p>Documentation imports aren't configurable.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the documentation import has an <code>if</code> clause:</p>\n<pre>\n/// @docImport 'package:meta/meta.dart' if (dart.library.io) 'dart:io';\nlibrary;\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the <code>if</code> clauses:</p>\n<pre>\n/// @docImport 'package:meta/meta.dart';\nlibrary;\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "doc_import_cannot_have_prefix",
+    "name": "Doc import cannot have prefix",
+    "severity": "MAJOR",
+    "description": "<p>Doc imports can't have prefixes.</p>\n<p>Try removing the prefix.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a documentation import has a prefix.</p>\n<p>Using prefixes isn't supported for documentation imports.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the documentation import declares a prefix:</p>\n<pre>\n/// @docImport 'package:meta/meta.dart' as a;\nlibrary;\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the prefix:</p>\n<pre>\n/// @docImport 'package:meta/meta.dart';\nlibrary;\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "duplicate_export",
+    "name": "Duplicate export",
+    "severity": "MAJOR",
+    "description": "<p>Duplicate export.</p>\n<p>Try removing all but one export of the library.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when an export directive is found that is the same as an export before it in the file. The second export doesn't add value and should be removed.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the same library is being exported twice:</p>\n<pre>\nexport 'package:meta/meta.dart';\nexport 'package:meta/meta.dart';\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the unnecessary export:</p>\n<pre>\nexport 'package:meta/meta.dart';\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "duplicate_hidden_name",
+    "name": "Duplicate hidden name",
+    "severity": "MAJOR",
+    "description": "<p>Duplicate hidden name.</p>\n<p>Try removing the repeated name from the list of hidden members.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a name occurs multiple times in a <code>hide</code> clause. Repeating the name is unnecessary.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the name <code>min</code> is hidden more than once:</p>\n<pre>\nimport 'dart:math' hide min, min;\n\nvar x = pi;\n</pre>\n<h3>Common fixes</h3>\n<p>If the name was mistyped in one or more places, then correct the mistyped names:</p>\n<pre>\nimport 'dart:math' hide max, min;\n\nvar x = pi;\n</pre>\n<p>If the name wasn't mistyped, then remove the unnecessary name from the list:</p>\n<pre>\nimport 'dart:math' hide min;\n\nvar x = pi;\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "duplicate_import",
+    "name": "Duplicate import",
+    "severity": "MAJOR",
+    "description": "<p>Duplicate import.</p>\n<p>Try removing all but one import of the library.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when an import directive is found that is the same as an import before it in the file. The second import doesn't add value and should be removed.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic:</p>\n<pre>\nimport 'package:meta/meta.dart';\nimport 'package:meta/meta.dart';\n\n@sealed\nclass C {}\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the unnecessary import:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\n@sealed\nclass C {}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "duplicate_shown_name",
+    "name": "Duplicate shown name",
+    "severity": "MAJOR",
+    "description": "<p>Duplicate shown name.</p>\n<p>Try removing the repeated name from the list of shown members.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a name occurs multiple times in a <code>show</code> clause. Repeating the name is unnecessary.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the name <code>min</code> is shown more than once:</p>\n<pre>\nimport 'dart:math' show min, min;\n\nvar x = min(2, min(0, 1));\n</pre>\n<h3>Common fixes</h3>\n<p>If the name was mistyped in one or more places, then correct the mistyped names:</p>\n<pre>\nimport 'dart:math' show max, min;\n\nvar x = max(2, min(0, 1));\n</pre>\n<p>If the name wasn't mistyped, then remove the unnecessary name from the list:</p>\n<pre>\nimport 'dart:math' show min;\n\nvar x = min(2, min(0, 1));\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "equal_elements_in_set",
+    "name": "Equal elements in set",
+    "severity": "MAJOR",
+    "description": "<p>Two elements in a set literal shouldn't be equal.</p>\n<p>Change or remove the duplicate element.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when an element in a non-constant set is the same as a previous element in the same set. If two elements are the same, then the second value is ignored, which makes having both elements pointless and likely signals a bug.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the element <code>1</code> appears twice:</p>\n<pre>\nconst a = 1;\nconst b = 1;\nvar s = &lt;int&gt;{a, b};\n</pre>\n<h3>Common fixes</h3>\n<p>If both elements should be included in the set, then change one of the elements:</p>\n<pre>\nconst a = 1;\nconst b = 2;\nvar s = &lt;int&gt;{a, b};\n</pre>\n<p>If only one of the elements is needed, then remove the one that isn't needed:</p>\n<pre>\nconst a = 1;\nvar s = &lt;int&gt;{a};\n</pre>\n<p>Note that literal sets preserve the order of their elements, so the choice of which element to remove might affect the order in which elements are returned by an iterator.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "equal_keys_in_map",
+    "name": "Equal keys in map",
+    "severity": "MAJOR",
+    "description": "<p>Two keys in a map literal shouldn't be equal.</p>\n<p>Change or remove the duplicate key.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a key in a non-constant map is the same as a previous key in the same map. If two keys are the same, then the second value overwrites the first value, which makes having both pairs pointless and likely signals a bug.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the keys <code>a</code> and <code>b</code> have the same value:</p>\n<pre>\nconst a = 1;\nconst b = 1;\nvar m = &lt;int, String&gt;{a: 'a', b: 'b'};\n</pre>\n<h3>Common fixes</h3>\n<p>If both entries should be included in the map, then change one of the keys:</p>\n<pre>\nconst a = 1;\nconst b = 2;\nvar m = &lt;int, String&gt;{a: 'a', b: 'b'};\n</pre>\n<p>If only one of the entries is needed, then remove the one that isn't needed:</p>\n<pre>\nconst a = 1;\nvar m = &lt;int, String&gt;{a: 'a'};\n</pre>\n<p>Note that literal maps preserve the order of their entries, so the choice of which entry to remove might affect the order in which the keys and values are returned by an iterator.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "experimental_member_use",
+    "name": "Experimental member use",
+    "severity": "MAJOR",
+    "description": "<p>'&lt;member&gt;' is experimental and could be removed or changed at any time.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "import_deferred_library_with_load_function",
+    "name": "Import deferred library with load function",
+    "severity": "MINOR",
+    "description": "<p>The imported library defines a top-level function named 'loadLibrary' that is hidden by deferring this library.</p>\n<p>Try changing the import to not be deferred, or rename the function in the imported library.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a library that declares a function named <code>loadLibrary</code> is imported using a deferred import. A deferred import introduces an implicit function named <code>loadLibrary</code>. This function is used to load the contents of the deferred library, and the implicit function hides the explicit declaration in the deferred library.</p>\n<p>For more information, check out Lazily loading a library.</p>\n<h3>Example</h3>\n<p>Given a file <code>a.dart</code> that defines a function named <code>loadLibrary</code>:</p>\n<pre>\n%uri=\"lib/a.dart\"\nvoid loadLibrary(Library library) {}\n\nclass Library {}\n</pre>\n<p>The following code produces this diagnostic because the implicit declaration of <code>a.loadLibrary</code> is hiding the explicit declaration of <code>loadLibrary</code> in <code>a.dart</code>:</p>\n<pre>\nimport 'a.dart' deferred as a;\n\nvoid f() {\n  a.Library();\n}\n</pre>\n<h3>Common fixes</h3>\n<p>If the imported library isn't required to be deferred, then remove the keyword <code>deferred</code>:</p>\n<pre>\nimport 'a.dart' as a;\n\nvoid f() {\n  a.Library();\n}\n</pre>\n<p>If the imported library is required to be deferred and you need to reference the imported function, then rename the function in the imported library:</p>\n<pre>\nvoid populateLibrary(Library library) {}\n\nclass Library {}\n</pre>\n<p>If the imported library is required to be deferred and you don't need to reference the imported function, then add a <code>hide</code> clause:</p>\n<pre>\nimport 'a.dart' deferred as a hide loadLibrary;\n\nvoid f() {\n  a.Library();\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "import_of_legacy_library_into_null_safe",
+    "name": "Import of legacy library into null safe",
+    "severity": "MINOR",
+    "description": "<p>The library '&lt;p0&gt;' is legacy, and shouldn't be imported into a null safe library.</p>\n<p>Try migrating the imported library.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a library that is null safe imports a library that isn't null safe.</p>\n<h3>Example</h3>\n<p>Given a file <code>a.dart</code> that contains the following:</p>\n<pre>\n%uri=\"lib/a.dart\"\n// @dart = 2.9\n\nclass A {}\n</pre>\n<p>The following code produces this diagnostic because a library that null safe is importing a library that isn't null safe:</p>\n<pre>\nimport 'a.dart';\n\nA? f() =&gt; null;\n</pre>\n<h3>Common fixes</h3>\n<p>If you can migrate the imported library to be null safe, then migrate it and update or remove the migrated library's language version.</p>\n<p>If you can't migrate the imported library, then the importing library needs to have a language version that is before 2.12, when null safety was enabled by default.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "inference_failure_on_collection_literal",
+    "name": "Inference failure on collection literal",
+    "severity": "MAJOR",
+    "description": "<p>The type argument(s) of '&lt;collection&gt;' can't be inferred.</p>\n<p>Use explicit type argument(s) for '&lt;collection&gt;'.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when: - the language option <code>strict-inference</code> is enabled in the analysis options file, - a list, map, or set literal has no type arguments, and - the values for the type arguments can't be inferred from the elements.</p>\n<h3>Example</h3>\n<p>Given an analysis options file containing the following:</p>\n<pre>\n%uri=\"analysis_options.yaml\"\nanalyzer:\n  language:\n    strict-inference: true\n</pre>\n<p>The following code produces this diagnostic because the type of the list literal's elements can't be inferred:</p>\n<pre>\nvoid f() {\n  var list = [];\n  print(list);\n}\n</pre>\n<h3>Common fixes</h3>\n<p>Provide explicit type arguments for the literal:</p>\n<pre>\nvoid f() {\n  var list = &lt;int&gt;[];\n  print(list);\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "inference_failure_on_function_invocation",
+    "name": "Inference failure on function invocation",
+    "severity": "MAJOR",
+    "description": "<p>The type argument(s) of the function '&lt;function&gt;' can't be inferred.</p>\n<p>Use explicit type argument(s) for '&lt;function&gt;'.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when: - the language option <code>strict-inference</code> is enabled in the analysis options file, - the invocation of a method or function has no type arguments, and - the values for the type arguments can't be inferred.</p>\n<h3>Example</h3>\n<p>Given an analysis options file containing the following:</p>\n<pre>\n%uri=\"analysis_options.yaml\"\nanalyzer:\n  language:\n    strict-inference: true\n</pre>\n<p>The following code produces this diagnostic because the invocation of <code>m</code> has no explicit type arguments, and the arguments can't be inferred:</p>\n<pre>\nabstract class C {\n  void m&lt;T&gt;();\n}\n\nvoid f(C c) {\n  c.m();\n}\n</pre>\n<h3>Common fixes</h3>\n<p>Provide explicit type arguments for the invocation:</p>\n<pre>\nabstract class C {\n  void m&lt;T&gt;();\n}\n\nvoid f(C c) {\n  c.m&lt;int&gt;();\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "inference_failure_on_function_return_type",
+    "name": "Inference failure on function return type",
+    "severity": "MAJOR",
+    "description": "<p>The return type of '&lt;function&gt;' can't be inferred.</p>\n<p>Declare the return type of '&lt;function&gt;'.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when: - the language option <code>strict-inference</code> is enabled in the analysis options file, - the declaration of a method or function has no return type, and - the return type can't be inferred.</p>\n<h3>Example</h3>\n<p>Given an analysis options file containing the following:</p>\n<pre>\n%uri=\"analysis_options.yaml\"\nanalyzer:\n  language:\n    strict-inference: true\n</pre>\n<p>The following code produces this diagnostic because the method <code>m</code> doesn't have a return type:</p>\n<pre>\nclass C {\n  m() =&gt; 7;\n}\n</pre>\n<h3>Common fixes</h3>\n<p>Add a return type to the method or function:</p>\n<pre>\nclass C {\n  int m() =&gt; 7;\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "inference_failure_on_generic_invocation",
+    "name": "Inference failure on generic invocation",
+    "severity": "MAJOR",
+    "description": "<p>The type argument(s) of the generic function type '&lt;function&gt;' can't be inferred.</p>\n<p>Use explicit type argument(s) for '&lt;function&gt;'.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "inference_failure_on_instance_creation",
+    "name": "Inference failure on instance creation",
+    "severity": "MAJOR",
+    "description": "<p>The type argument(s) of the constructor '&lt;function&gt;' can't be inferred.</p>\n<p>Use explicit type argument(s) for '&lt;function&gt;'.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "inference_failure_on_uninitialized_variable",
+    "name": "Inference failure on uninitialized variable",
+    "severity": "MAJOR",
+    "description": "<p>The type of '&lt;variable&gt;' can't be inferred without either a type or initializer.</p>\n<p>Try specifying the type of the variable.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when: - the language option <code>strict-inference</code> is enabled in the analysis options file, - the declaration of a variable has no type, and - the type of the variable can't be inferred.</p>\n<h3>Example</h3>\n<p>Given an analysis options file containing the following:</p>\n<pre>\n%uri=\"analysis_options.yaml\"\nanalyzer:\n  language:\n    strict-inference: true\n</pre>\n<p>The following code produces this diagnostic because the variable <code>s</code> doesn't have an explicit type and the type can't be inferred because there's no initializer:</p>\n<pre>\nvar s;\n</pre>\n<h3>Common fixes</h3>\n<p>Add an explicit type:</p>\n<pre>\nString? s;\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "inference_failure_on_untyped_parameter",
+    "name": "Inference failure on untyped parameter",
+    "severity": "MAJOR",
+    "description": "<p>The type of '&lt;parameter&gt;' can't be inferred; a type must be explicitly provided.</p>\n<p>Try specifying the type of the parameter.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when: - the language option <code>strict-inference</code> is enabled in the analysis options file, - the declaration of a formal parameter has no type, and - the type of the parameter can't be inferred.</p>\n<p>The type of a method's parameter can be inferred if it overrides an inherited method.</p>\n<h3>Example</h3>\n<p>Given an analysis options file containing the following:</p>\n<pre>\n%uri=\"analysis_options.yaml\"\nanalyzer:\n  language:\n    strict-inference: true\n</pre>\n<p>The following code produces this diagnostic because the formal parameter <code>p</code> doesn't have an explicit type and the type can't be inferred:</p>\n<pre>\nvoid f(p) =&gt; print(p);\n</pre>\n<h3>Common fixes</h3>\n<p>Add an explicit type:</p>\n<pre>\nvoid f(int p) =&gt; print(p);\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "invalid_annotation_target",
+    "name": "Invalid annotation target",
+    "severity": "MAJOR",
+    "description": "<p>The annotation '&lt;annotationName&gt;' can only be used on &lt;validTargets&gt;.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when an annotation is applied to a kind of declaration that it doesn't support.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the <code>optionalTypeArgs</code> annotation isn't defined to be valid for top-level variables:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\n@optionalTypeArgs\nint x = 0;\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the annotation from the declaration.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "invalid_await_not_required_annotation",
+    "name": "Invalid await not required annotation",
+    "severity": "MAJOR",
+    "description": "<p>The annotation 'awaitNotRequired' can only be applied to a Future-returning function, or a Future-typed field.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when anything other than a <code>Future</code>-returning function or a <code>Future</code>-typed field or top-level variable is annotated with <code>awaitNotRequired</code>.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the annotation is on a <code>void</code>-returning function:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\n@awaitNotRequired\nvoid f() {}\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the annotation:</p>\n<pre>\nvoid f() {}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "invalid_deprecated_extend_annotation",
+    "name": "Invalid deprecated extend annotation",
+    "severity": "MAJOR",
+    "description": "<p>The annotation '@Deprecated.extend' can only be applied to extendable classes.</p>\n<p>Try removing the '@Deprecated.extend' annotation.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when the <code>@Deprecated.extend</code> annotation is applied to a declaration that isn't an extendable class. An extendable class is one that isn't declared with the <code>interface</code>, <code>final</code>, or <code>sealed</code> keywords and has at least one public, generative constructor.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the annotation is on a sealed class:</p>\n<pre>\n@Deprecated.extend()\nsealed class C {}\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the annotation:</p>\n<pre>\nsealed class C {}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "invalid_deprecated_implement_annotation",
+    "name": "Invalid deprecated implement annotation",
+    "severity": "MAJOR",
+    "description": "<p>The annotation '@Deprecated.implement' can only be applied to implementable classes.</p>\n<p>Try removing the '@Deprecated.implement' annotation.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when the <code>@Deprecated.implement</code> annotation is applied to a declaration that isn't an implementable class or mixin. An implementable class or mixin is one that isn't declared with the base, final, or sealed keywords.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the annotation is on a sealed class:</p>\n<pre>\n@Deprecated.implement()\nsealed class C {}\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the annotation:</p>\n<pre>\nsealed class C {}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "invalid_deprecated_instantiate_annotation",
+    "name": "Invalid deprecated instantiate annotation",
+    "severity": "MAJOR",
+    "description": "<p>The annotation '@Deprecated.instantiate' can only be applied to classes.</p>\n<p>Try removing the '@Deprecated.instantiate' annotation.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when the <code>@Deprecated.instantiate</code> annotation is applied to a declaration that isn't an instantiable class. An instantiable class is one that isn't declared with the <code>abstract</code> or <code>sealed</code> keywords and has at least one public, generative constructor.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the annotation is on a sealed class:</p>\n<pre>\n@Deprecated.instantiate()\nsealed class C {}\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the annotation:</p>\n<pre>\nsealed class C {}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "invalid_deprecated_mixin_annotation",
+    "name": "Invalid deprecated mixin annotation",
+    "severity": "MAJOR",
+    "description": "<p>The annotation '@Deprecated.mixin' can only be applied to classes.</p>\n<p>Try removing the '@Deprecated.mixin' annotation.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when the <code>@Deprecated.mixin</code> annotation is applied to a declaration that isn't a mixin class.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the annotation is on a non-mixin class:</p>\n<pre>\n@Deprecated.mixin()\nclass C {}\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the annotation:</p>\n<pre>\nclass C {}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "invalid_deprecated_optional_annotation",
+    "name": "Invalid deprecated optional annotation",
+    "severity": "MAJOR",
+    "description": "<p>The annotation '@Deprecated.optional' can only be applied to optional parameters.</p>\n<p>Try removing the '@Deprecated.optional' annotation.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when the <code>@Deprecated.optional</code> annotation is applied to a parameter that isn't an optional parameter. The annotation must not be used on a parameter in a local function, an anonymous function, a function-typed parameter, or a typedef. It is only valid on optional parameters in a top-level function, a method, or a constructor.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the annotation is on a required parameter:</p>\n<pre>\nvoid f(@Deprecated.optional() int p) {}\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the annotation:</p>\n<pre>\nvoid f(int p) {}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "invalid_deprecated_subclass_annotation",
+    "name": "Invalid deprecated subclass annotation",
+    "severity": "MAJOR",
+    "description": "<p>The annotation '@Deprecated.subclass' can only be applied to subclassable classes and mixins.</p>\n<p>Try removing the '@Deprecated.subclass' annotation.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when anything other than a subclassable class or mixin is annotated with <code>@Deprecated.subclass</code>. A subclassable class is a class not declared with the <code>final</code> or <code>sealed</code> keywords. A subclassable mixin is a mixin not declared with the <code>base</code> keyword.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the annotation is on a sealed class:</p>\n<pre>\n@Deprecated.subclass()\nsealed class C {}\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the annotation:</p>\n<pre>\nsealed class C {}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "invalid_export_of_internal_element",
+    "name": "Invalid export of internal element",
+    "severity": "MAJOR",
+    "description": "<p>The member '&lt;name&gt;' can't be exported as a part of a package's public API.</p>\n<p>Try using a hide clause to hide '&lt;name&gt;'.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a public library exports a declaration that is marked with the <code>internal</code> annotation.</p>\n<h3>Example</h3>\n<p>Given a file <code>a.dart</code> in the <code>src</code> directory that contains:</p>\n<pre>\n%uri=\"lib/src/a.dart\"\nimport 'package:meta/meta.dart';\n\n@internal class One {}\n</pre>\n<p>The following code, when found in a public library produces this diagnostic because the <code>export</code> directive is exporting a name that is only intended to be used internally:</p>\n<pre>\nexport 'src/a.dart';\n</pre>\n<h3>Common fixes</h3>\n<p>If the export is needed, then add a <code>hide</code> clause to hide the internal names:</p>\n<pre>\nexport 'src/a.dart' hide One;\n</pre>\n<p>If the export isn't needed, then remove it.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "invalid_export_of_internal_element_indirectly",
+    "name": "Invalid export of internal element indirectly",
+    "severity": "MAJOR",
+    "description": "<p>The member '&lt;internalElementName&gt;' can't be exported as a part of a package's public API, but is indirectly exported as part of the signature of '&lt;exportedElementName&gt;'.</p>\n<p>Try using a hide clause to hide '&lt;exportedElementName&gt;'.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a public library exports a top-level function  with a return type or at least one parameter type that is marked with the <code>internal</code> annotation.</p>\n<h3>Example</h3>\n<p>Given a file <code>a.dart</code> in the <code>src</code> directory that contains the following:</p>\n<pre>\n%uri=\"lib/src/a.dart\"\nimport 'package:meta/meta.dart';\n\n@internal\ntypedef IntFunction = int Function();\n\nint f(IntFunction g) =&gt; g();\n</pre>\n<p>The following code produces this diagnostic because the function <code>f</code> has a parameter of type <code>IntFunction</code>, and <code>IntFunction</code> is only intended to be used internally:</p>\n<pre>\nexport 'src/a.dart' show f;\n</pre>\n<h3>Common fixes</h3>\n<p>If the function must be public, then make all the types in the function's signature public types.</p>\n<p>If the function doesn't need to be exported, then stop exporting it, either by removing it from the <code>show</code> clause, adding it to the <code>hide</code> clause, or by removing the export.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "invalid_factory_method_decl",
+    "name": "Invalid factory method decl",
+    "severity": "MAJOR",
+    "description": "<p>Factory method '&lt;name&gt;' must have a return type.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a method that is annotated with the <code>factory</code> annotation has a return type of <code>void</code>.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the method <code>createC</code> is annotated with the <code>factory</code> annotation but doesn't return any value:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\nclass Factory {\n  @factory\n  void createC() {}\n}\n\nclass C {}\n</pre>\n<h3>Common fixes</h3>\n<p>Change the return type to something other than <code>void</code>:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\nclass Factory {\n  @factory\n  C createC() =&gt; C();\n}\n\nclass C {}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "invalid_factory_method_impl",
+    "name": "Invalid factory method impl",
+    "severity": "MAJOR",
+    "description": "<p>Factory method '&lt;name&gt;' doesn't return a newly allocated object.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a method that is annotated with the <code>factory</code> annotation doesn't return a newly allocated object.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the method <code>createC</code> returns the value of a field rather than a newly created instance of <code>C</code>:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\nclass Factory {\n  C c = C();\n\n  @factory\n  C createC() =&gt; c;\n}\n\nclass C {}\n</pre>\n<h3>Common fixes</h3>\n<p>Change the method to return a newly created instance of the return type:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\nclass Factory {\n  @factory\n  C createC() =&gt; C();\n}\n\nclass C {}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "invalid_internal_annotation",
+    "name": "Invalid internal annotation",
+    "severity": "MAJOR",
+    "description": "<p>Only public elements in a package's private API can be annotated as being internal.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a declaration is annotated with the <code>internal</code> annotation and that declaration is either in a public library or has a private name.</p>\n<h3>Example</h3>\n<p>The following code, when in a public library, produces this diagnostic because the <code>internal</code> annotation can't be applied to declarations in a public library:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\n@internal\nclass C {}\n</pre>\n<p>The following code, whether in a public or internal library, produces this diagnostic because the <code>internal</code> annotation can't be applied to declarations with private names:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\n@internal\nclass _C {}\n\nvoid f(_C c) {}\n</pre>\n<h3>Common fixes</h3>\n<p>If the declaration has a private name, then remove the annotation:</p>\n<pre>\nclass _C {}\n\nvoid f(_C c) {}\n</pre>\n<p>If the declaration has a public name and is intended to be internal to the package, then move the annotated declaration into an internal library (in other words, a library inside the <code>src</code> directory).</p>\n<p>Otherwise, remove the use of the annotation:</p>\n<pre>\nclass C {}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "invalid_language_version_override",
+    "name": "Invalid language version override",
+    "severity": "MAJOR",
+    "description": "<p>The language version override can't specify a version greater than the latest known language version: &lt;latestMajor&gt;.&lt;latestMinor&gt;.</p>\n<p>Try removing the language version override.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "invalid_override_of_non_virtual_member",
+    "name": "Invalid override of non virtual member",
+    "severity": "MAJOR",
+    "description": "<p>The member '&lt;memberName&gt;' is declared non-virtual in '&lt;definingClass&gt;' and can't be overridden in subclasses.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a member of a class, mixin, or enum overrides a member that has the <code>@nonVirtual</code> annotation on it.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the method <code>m</code> in <code>B</code> overrides the method <code>m</code> in <code>A</code>, and the method <code>m</code> in <code>A</code> is annotated with the <code>@nonVirtual</code> annotation:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\nclass A {\n  @nonVirtual\n  void m() {}\n}\n\nclass B extends A {\n  @override\n  void m() {}\n}\n</pre>\n<h3>Common fixes</h3>\n<p>If the annotation on the method in the superclass is correct (the method in the superclass is not intended to be overridden), then remove or rename the overriding method:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\nclass A {\n  @nonVirtual\n  void m() {}\n}\n\nclass B extends A {}\n</pre>\n<p>If the method in the superclass is intended to be overridden, then remove the <code>@nonVirtual</code> annotation:</p>\n<pre>\nclass A {\n  void m() {}\n}\n\nclass B extends A {\n  @override\n  void m() {}\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "invalid_reopen_annotation",
+    "name": "Invalid reopen annotation",
+    "severity": "MAJOR",
+    "description": "<p>The annotation '@reopen' can only be applied to a class that opens capabilities that the supertype intentionally disallows.</p>\n<p>Try removing the '@reopen' annotation.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a <code>@reopen</code> annotation has been placed on a class or mixin that does not remove restrictions placed on the superclass.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the class <code>B</code> is annotated with <code>@reopen</code> even though it doesn't expand the ability of <code>A</code> to be subclassed:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\nsealed class A {}\n\n@reopen\nclass B extends A {}\n</pre>\n<h3>Common fixes</h3>\n<p>If the superclass should be restricted in a way that the subclass would change, then modify the superclass to reflect those restrictions:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\ninterface class A {}\n\n@reopen\nclass B extends A {}\n</pre>\n<p>If the superclass is correct, then remove the annotation:</p>\n<pre>\nsealed class A {}\n\nclass B extends A {}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "invalid_return_type_for_then",
+    "name": "Invalid return type for then",
+    "severity": "MAJOR",
+    "description": "<p>A value of type '&lt;actualType&gt;' can't be returned by the 'onError' handler because it must be assignable to '&lt;expectedType&gt;', as required by 'Future.then'.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "invalid_sealed_annotation",
+    "name": "Invalid sealed annotation",
+    "severity": "MAJOR",
+    "description": "<p>The annotation '@sealed' can only be applied to classes.</p>\n<p>Try removing the '@sealed' annotation.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a declaration other than a class declaration has the <code>@sealed</code> annotation on it.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the <code>@sealed</code> annotation is on a method declaration:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\nclass A {\n  @sealed\n  void m() {}\n}\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the annotation:</p>\n<pre>\nclass A {\n  void m() {}\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "invalid_use_of_do_not_submit_member",
+    "name": "Invalid use of do not submit member",
+    "severity": "MAJOR",
+    "description": "<p>Uses of '&lt;name&gt;' should not be submitted to source control.</p>\n<p>Try removing the reference to '&lt;name&gt;'.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a member that is annotated with <code>@doNotSubmit</code> is referenced outside of a member declaration that is also annotated with <code>@doNotSubmit</code>.</p>\n<h3>Example</h3>\n<p>Given a file <code>a.dart</code> containing the following declaration:</p>\n<pre>\n%uri=\"lib/a.dart\"\nimport 'package:meta/meta.dart';\n\n@doNotSubmit\nvoid emulateCrash() { /* ... */ }\n</pre>\n<p>The following code produces this diagnostic because the declaration is being referenced outside of a member that is also annotated with <code>@doNotSubmit</code>:</p>\n<pre>\nimport 'a.dart';\n\nvoid f() {\n  emulateCrash();\n}\n</pre>\n<h3>Common fixes</h3>\n<p>Most commonly, when complete with local testing, the reference to the member should be removed.</p>\n<p>If building additional functionality on top of the member, annotate the newly added member with <code>@doNotSubmit</code> as well:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\nimport 'a.dart';\n\n@doNotSubmit\nvoid emulateCrashWithOtherFunctionality() {\n  emulateCrash();\n  // do other things.\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "invalid_use_of_internal_member",
+    "name": "Invalid use of internal member",
+    "severity": "MAJOR",
+    "description": "<p>The member '&lt;name&gt;' can only be used within its package.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a reference to a declaration that is annotated with the <code>internal</code> annotation is found outside the package containing the declaration.</p>\n<h3>Example</h3>\n<p>Given a package <code>p</code> that defines a library containing a declaration marked with the <code>internal</code> annotation:</p>\n<pre>\n%uri=\"package:p/src/p.dart\"\nimport 'package:meta/meta.dart';\n\n@internal\nclass C {}\n</pre>\n<p>The following code produces this diagnostic because it's referencing the class <code>C</code>, which isn't intended to be used outside the package <code>p</code>:</p>\n<pre>\nimport 'package:p/src/p.dart';\n\nvoid f(C c) {}\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the reference to the internal declaration.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "invalid_use_of_protected_member",
+    "name": "Invalid use of protected member",
+    "severity": "MAJOR",
+    "description": "<p>The member '&lt;memberName&gt;' can only be used within instance members of subclasses of '&lt;definingClass&gt;'.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a getter, setter, field, or method that has been annotated with <code>@protected</code> is referenced anywhere other than in the library in which it is declared or in a subclass of the class in which it is declared.</p>\n<h3>Example</h3>\n<p>Given a file <code>a.dart</code> that contains the following:</p>\n<pre>\n%uri=\"lib/a.dart\"\nimport 'package:meta/meta.dart';\n\nclass A {\n  @protected\n  void a() {}\n}\n</pre>\n<p>The following code produces this diagnostic because the method <code>a</code> is being invoked in code that isn't in a subclass of <code>A</code>:</p>\n<pre>\nimport 'a.dart';\n\nvoid b(A a) {\n  a.a();\n}\n</pre>\n<h3>Common fixes</h3>\n<p>If it's reasonable for the member to be marked as <code>@protected</code>, then remove the reference to the protected member, replacing it with some equivalent code.</p>\n<p>If it isn't reasonable for the member to be marked as <code>@protected</code>, and you have the ability to do so, remove the annotation.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "invalid_use_of_visible_for_overriding_member",
+    "name": "Invalid use of visible for overriding member",
+    "severity": "MAJOR",
+    "description": "<p>The member '&lt;name&gt;' can only be used for overriding.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when an instance member that is annotated with <code>visibleForOverriding</code> is referenced outside the library in which it's declared for any reason other than to override it.</p>\n<h3>Example</h3>\n<p>Given a file <code>a.dart</code> containing the following declaration:</p>\n<pre>\n%uri=\"lib/a.dart\"\nimport 'package:meta/meta.dart';\n\nclass A {\n  @visibleForOverriding\n  void a() {}\n}\n</pre>\n<p>The following code produces this diagnostic because the method <code>m</code> is being invoked even though the only reason it's public is to allow it to be overridden:</p>\n<pre>\nimport 'a.dart';\n\nclass B extends A {\n  void b() {\n    a();\n  }\n}\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the invalid use of the member.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "invalid_use_of_visible_for_template_member",
+    "name": "Invalid use of visible for template member",
+    "severity": "MAJOR",
+    "description": "<p>The member '&lt;memberName&gt;' can only be used within '&lt;uri&gt;' or a template library.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "invalid_use_of_visible_for_testing_member",
+    "name": "Invalid use of visible for testing member",
+    "severity": "MAJOR",
+    "description": "<p>The member '&lt;memberName&gt;' can only be used within '&lt;uri&gt;' or a test.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a member annotated with <code>@visibleForTesting</code> is referenced anywhere other than the library in which it is declared or in a library in the <code>test</code> directory.</p>\n<h3>Example</h3>\n<p>Given a file <code>c.dart</code> that contains the following:</p>\n<pre>\n%uri=\"lib/c.dart\"\nimport 'package:meta/meta.dart';\n\nclass C {\n  @visibleForTesting\n  void m() {}\n}\n</pre>\n<p>The following code, when not inside the <code>test</code> directory, produces this diagnostic because the method <code>m</code> is marked as being visible only for tests:</p>\n<pre>\nimport 'c.dart';\n\nvoid f(C c) {\n  c.m();\n}\n</pre>\n<h3>Common fixes</h3>\n<p>If the annotated member should not be referenced outside of tests, then remove the reference:</p>\n<pre>\nimport 'c.dart';\n\nvoid f(C c) {}\n</pre>\n<p>If it's OK to reference the annotated member outside of tests, then remove the annotation:</p>\n<pre>\nclass C {\n  void m() {}\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "invalid_visibility_annotation",
+    "name": "Invalid visibility annotation",
+    "severity": "MAJOR",
+    "description": "<p>The member '&lt;memberName&gt;' is annotated with '&lt;annotationName&gt;', but this annotation is only meaningful on declarations of public members.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when either the <code>visibleForTemplate</code> or <code>visibleForTesting</code> annotation is applied to a non-public declaration.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\n@visibleForTesting\nvoid _someFunction() {}\n\nvoid f() =&gt; _someFunction();\n</pre>\n<h3>Common fixes</h3>\n<p>If the declaration doesn't need to be used by test code, then remove the annotation:</p>\n<pre>\nvoid _someFunction() {}\n\nvoid f() =&gt; _someFunction();\n</pre>\n<p>If it does, then make it public:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\n@visibleForTesting\nvoid someFunction() {}\n\nvoid f() =&gt; someFunction();\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "invalid_visible_for_overriding_annotation",
+    "name": "Invalid visible for overriding annotation",
+    "severity": "MAJOR",
+    "description": "<p>The annotation 'visibleForOverriding' can only be applied to a public instance member that can be overridden.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when anything other than a public instance member of a class is annotated with <code>visibleForOverriding</code>. Because only public instance members can be overridden outside the defining library, there's no value to annotating any other declarations.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the annotation is on a class, and classes can't be overridden:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\n@visibleForOverriding\nclass C {}\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the annotation:</p>\n<pre>\nclass C {}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "invalid_widget_preview_application",
+    "name": "Invalid widget preview application",
+    "severity": "MAJOR",
+    "description": "<p>The '@Preview(...)' annotation can only be applied to public, statically accessible constructors and functions.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a <code>@Preview(...)</code> annotation is applied to an invalid widget preview target. Widget previews can only be applied to public, statically accessible, explicitly defined constructors and functions.</p>\n<h3>Examples</h3>\n<p>The following code produces this diagnostic because <code>_myPrivatePreview</code> is private:</p>\n<pre>\nimport 'package:flutter/widgets.dart';\nimport 'package:flutter/widget_previews.dart';\n\n// Invalid application to private top-level function.\n@Preview()\n// ignore: unused_element\nWidget _myPrivatePreview() =&gt; Text('Foo');\n</pre>\n<p>The following code produces this diagnostic because <code>myExternalPreview</code> is <code>external</code>:</p>\n<pre>\nimport 'package:flutter/widgets.dart';\nimport 'package:flutter/widget_previews.dart';\n\n// Invalid application to an external function.\n@Preview()\nexternal Widget myExternalPreview();\n</pre>\n<p>The following code produces this diagnostic because <code>PublicWidget._()</code> is private:</p>\n<pre>\nimport 'package:flutter/widgets.dart';\nimport 'package:flutter/widget_previews.dart';\n\nclass PublicWidget extends StatelessWidget {\n  // Invalid application to a private constructor.\n  @Preview()\n  PublicWidget._();\n\n  @override\n  Widget build(BuildContext) =&gt; Text('Foo');\n}\n</pre>\n<p>The following code produces this diagnostic because <code>instancePreview</code> is an instance method:</p>\n<pre>\nimport 'package:flutter/widgets.dart';\nimport 'package:flutter/widget_previews.dart';\n\nclass PublicWidget extends StatelessWidget {\n  // Invalid application to a instance member.\n  @Preview()\n  Widget instancePreview() =&gt; PublicWidget();\n\n  @override\n  Widget build(BuildContext context) =&gt; Text('Foo');\n}\n</pre>\n<p>The following code produces this diagnostic because <code>_PrivateWidget</code> is private:</p>\n<pre>\nimport 'package:flutter/widgets.dart';\nimport 'package:flutter/widget_previews.dart';\n\n// ignore: unused_element\nclass _PrivateWidget extends StatelessWidget {\n  // Invalid application to a constructor of a private class.\n  @Preview()\n  _PrivateWidget();\n\n  @override\n  Widget build(BuildContext context) =&gt; Text('Foo');\n}\n</pre>\n<p>The following code produces this diagnostic because <code>_PrivateWidget</code> is private:</p>\n<pre>\nimport 'package:flutter/widgets.dart';\nimport 'package:flutter/widget_previews.dart';\n\n// ignore: unused_element\nclass _PrivateWidget extends StatelessWidget {\n  // Invalid application to a static method of a private class.\n  @Preview()\n  Widget privateStatic() =&gt; _PrivateWidget();\n\n  @override\n  Widget build(BuildContext context) =&gt; Text('Foo');\n}\n</pre>\n<p>The following code produces this diagnostic because <code>AbstractWidget</code> is an <code>abstract</code> class:</p>\n<pre>\nimport 'package:flutter/widgets.dart';\nimport 'package:flutter/widget_previews.dart';\n\nabstract class AbstractWidget extends StatelessWidget {\n  // Invalid application to a constructor of an abstract class.\n  @Preview()\n  AbstractWidget();\n\n  @override\n  Widget build(BuildContext context) =&gt; Text('Foo');\n}\n</pre>\n<h3>Common fixes</h3>\n<p>Create a dedicated public, statically accessible, and explicitly defined constructor, top-level function, or class member for use as a preview:</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "invalid_widget_preview_private_argument",
+    "name": "Invalid widget preview private argument",
+    "severity": "MAJOR",
+    "description": "<p>'@Preview(...)' can only accept arguments that consist of literals and public symbols.</p>\n<p>Rename private symbol '&lt;privateSymbolName&gt;' to '&lt;suggestedName&gt;'.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when the <code>Preview</code> constructor is invoked with arguments that contain references to private symbols.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the constant variable <code>_name</code> is private to the current library:</p>\n<pre>\nimport 'package:flutter/widgets.dart';\nimport 'package:flutter/widget_previews.dart';\n\nconst String _name = 'My Foo Preview';\n\n@Preview(name: _name)\nWidget myPreview() =&gt; Text('Foo');\n</pre>\n<h3>Common fixes</h3>\n<p>If appropriate, the private symbol should be made public:</p>\n<pre>\nimport 'package:flutter/widgets.dart';\nimport 'package:flutter/widget_previews.dart';\n\nconst String name = 'My Foo Preview';\n\n@Preview(name: name)\nWidget myPreview() =&gt; Text('Foo');\n</pre>\n<p>Otherwise, a different public constant symbol should be used:</p>\n<pre>\nimport 'package:flutter/widgets.dart';\nimport 'package:flutter/widget_previews.dart';\n\n@Preview(name: 'My Foo Preview')\nWidget myPreview() =&gt; Text('Foo');\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "missing_enum_constant_in_switch",
+    "name": "Missing enum constant in switch",
+    "severity": "MAJOR",
+    "description": "<p>Missing case clause for '&lt;constant&gt;'.</p>\n<p>Try adding a case clause for the missing constant, or adding a default clause.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a <code>switch</code> statement for an enum doesn't include an option for one of the values in the enum.</p>\n<p>Note that <code>null</code> is always a possible value for an enum and therefore also must be handled.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the enum value <code>e2</code> isn't handled:</p>\n<pre>\n%language=2.19\nenum E { e1, e2 }\n\nvoid f(E e) {\n  switch (e) {\n    case E.e1:\n      break;\n  }\n}\n</pre>\n<h3>Common fixes</h3>\n<p>If there's special handling for the missing values, then add a <code>case</code> clause for each of the missing values:</p>\n<pre>\nenum E { e1, e2 }\n\nvoid f(E e) {\n  switch (e) {\n    case E.e1:\n      break;\n    case E.e2:\n      break;\n  }\n}\n</pre>\n<p>If the missing values should be handled the same way, then add a <code>default</code> clause:</p>\n<pre>\nenum E { e1, e2 }\n\nvoid f(E e) {\n  switch (e) {\n    case E.e1:\n      break;\n    default:\n      break;\n  }\n}\n</pre>\n<p>TODO(brianwilkerson): This documentation will need to be updated when NNBD ships.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "missing_override_of_must_be_overridden",
+    "name": "Missing override of must be overridden",
+    "severity": "MAJOR",
+    "description": "<p>Missing a required override of '&lt;member&gt;'.</p>\n<p>Try overriding the missing member.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when an instance member that has the <code>@mustBeOverridden</code> annotation isn't overridden in a subclass.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the class <code>B</code> doesn't have an override of the inherited method <code>A.m</code> when <code>A.m</code> is annotated with <code>@mustBeOverridden</code>:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\nclass A {\n  @mustBeOverridden\n  void m() {}\n}\n\nclass B extends A {}\n</pre>\n<h3>Common fixes</h3>\n<p>If the annotation is appropriate for the member, then override the member in the subclass:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\nclass A {\n  @mustBeOverridden\n  void m() {}\n}\n\nclass B extends A {\n  @override\n  void m() {}\n}\n</pre>\n<p>If the annotation isn't appropriate for the member, then remove the annotation:</p>\n<pre>\nclass A {\n  void m() {}\n}\n\nclass B extends A {}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "missing_required_param",
+    "name": "Missing required param",
+    "severity": "MAJOR",
+    "description": "<p>The parameter '&lt;name&gt;' is required.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a method or function with a named parameter that is annotated as being required is invoked without providing a value for the parameter.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the named parameter <code>x</code> is required:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\n// ignore: deprecated_member_use\nvoid f({@required int? x}) {}\n\nvoid g() {\n  f();\n}\n</pre>\n<h3>Common fixes</h3>\n<p>Provide the required value:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\n// ignore: deprecated_member_use\nvoid f({@required int? x}) {}\n\nvoid g() {\n  f(x: 2);\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "missing_return",
+    "name": "Missing return",
+    "severity": "MAJOR",
+    "description": "<p>This function has a return type of '&lt;p0&gt;', but doesn't end with a return statement.</p>\n<p>Try adding a return statement, or changing the return type to 'void'.</p>\n<h3>Description</h3>\n<p>Any function or method that doesn't end with either an explicit return or a throw implicitly returns <code>null</code>. This is rarely the desired behavior. The analyzer produces this diagnostic when it finds an implicit return.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because <code>f</code> doesn't end with a return:</p>\n<pre>\n%language=2.9\nint f(int x) {\n  if (x &lt; 0) {\n    return 0;\n  }\n}\n</pre>\n<h3>Common fixes</h3>\n<p>Add a <code>return</code> statement that makes the return value explicit, even if <code>null</code> is the appropriate value.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "mixin_on_sealed_class",
+    "name": "Mixin on sealed class",
+    "severity": "MAJOR",
+    "description": "<p>The class '&lt;name&gt;' shouldn't be used as a mixin constraint because it is sealed, and any class mixing in this mixin must have '&lt;name&gt;' as a superclass.</p>\n<p>Try composing with this class, or refer to its documentation for more information.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when the superclass constraint of a mixin is a class from a different package that was marked as <code>sealed</code>. Classes that are sealed can't be extended, implemented, mixed in, or used as a superclass constraint.</p>\n<h3>Example</h3>\n<p>If the package <code>p</code> defines a sealed class:</p>\n<pre>\n%uri=\"package:p/p.dart\"\nimport 'package:meta/meta.dart';\n\n@sealed\nclass C {}\n</pre>\n<p>Then, the following code, when in a package other than <code>p</code>, produces this diagnostic:</p>\n<pre>\nimport 'package:p/p.dart';\n\nmixin M on C {}\n</pre>\n<h3>Common fixes</h3>\n<p>If the classes that use the mixin don't need to be subclasses of the sealed class, then consider adding a field and delegating to the wrapped instance of the sealed class.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "multiple_combinators",
+    "name": "Multiple combinators",
+    "severity": "MAJOR",
+    "description": "<p>Using multiple 'hide' or 'show' combinators is never necessary and often produces surprising results.</p>\n<p>Try using a single combinator.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when an import or export directive contains more than one combinator.</p>\n<h3>Examples</h3>\n<p>The following code produces this diagnostic because the second <code>show</code> combinator hides <code>List</code> and <code>int</code>:</p>\n<pre>\nimport 'dart:core' show Future, List, int show Future;\n\nvar x = Future.value(1);\n</pre>\n<p>The following code produces this diagnostic because the second <code>hide</code> combinator is redundant:</p>\n<pre>\nimport 'dart:math' hide Random, max, min hide min;\n\nvar x = pi;\n</pre>\n<p>The following codes produce this diagnostic because the <code>hide</code> combinator is redundant:</p>\n<pre>\nimport 'dart:math' show Random, max hide min;\n\nvar x = max(0, 1);\nvar r = Random();\n</pre>\n<p>The following code produces this diagnostic because the <code>show</code> combinator already hides <code>Random</code> and <code>max</code>, so the <code>hide</code> combinator is redundant:</p>\n<pre>\nimport 'dart:math' hide Random, max show min;\n\nvar x = min(0, 1);\n</pre>\n<h3>Common fixes</h3>\n<p>If you prefer to list the names that should be visible, then use a single <code>show</code> combinator:</p>\n<pre>\nimport 'dart:math' show min;\n\nvar x = min(0, 1);\n</pre>\n<p>If you prefer to list the names that should be hidden, then use a single <code>hide</code> combinator:</p>\n<pre>\nimport 'dart:math' hide Random, max, min;\n\nvar x = pi;\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "must_be_immutable",
+    "name": "Must be immutable",
+    "severity": "MAJOR",
+    "description": "<p>This class (or a class that this class inherits from) is marked as '@immutable', but one or more of its instance fields aren't final: &lt;fieldNames&gt;</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when an immutable class defines one or more instance fields that aren't final. A class is immutable if it's marked as being immutable using the annotation <code>immutable</code> or if it's a subclass of an immutable class.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the field <code>x</code> isn't final:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\n@immutable\nclass C {\n  int x;\n\n  C(this.x);\n}\n</pre>\n<h3>Common fixes</h3>\n<p>If instances of the class should be immutable, then add the keyword <code>final</code> to all non-final field declarations:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\n@immutable\nclass C {\n  final int x;\n\n  C(this.x);\n}\n</pre>\n<p>If the instances of the class should be mutable, then remove the annotation, or choose a different superclass if the annotation is inherited:</p>\n<pre>\nclass C {\n  int x;\n\n  C(this.x);\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "must_call_super",
+    "name": "Must call super",
+    "severity": "MAJOR",
+    "description": "<p>This method overrides a method annotated as '@mustCallSuper' in '&lt;className&gt;', but doesn't invoke the overridden method.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a method that overrides a method that is annotated as <code>mustCallSuper</code> doesn't invoke the overridden method as required.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the method <code>m</code> in <code>B</code> doesn't invoke the overridden method <code>m</code> in <code>A</code>:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\nclass A {\n  @mustCallSuper\n  m() {}\n}\n\nclass B extends A {\n  @override\n  m() {}\n}\n</pre>\n<h3>Common fixes</h3>\n<p>Add an invocation of the overridden method in the overriding method:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\nclass A {\n  @mustCallSuper\n  m() {}\n}\n\nclass B extends A {\n  @override\n  m() {\n    super.m();\n  }\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "non_const_argument_for_const_parameter",
+    "name": "Non const argument for const parameter",
+    "severity": "MAJOR",
+    "description": "<p>Argument '&lt;name&gt;' must be a constant.</p>\n<p>Try replacing the argument with a constant.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a parameter is annotated with the <code>mustBeConst</code> annotation and the corresponding argument is not a constant expression.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic on the invocation of the function <code>f</code> because the value of the argument passed to the function <code>g</code> isn't a constant:</p>\n<pre>\n%ignore=experimental_member_use\nimport 'package:meta/meta.dart' show mustBeConst;\n\nint f(int value) =&gt; g(value);\n\nint g(@mustBeConst int value) =&gt; value + 1;\n</pre>\n<h3>Common fixes</h3>\n<p>If a suitable constant is available to use, then replace the argument with a constant:</p>\n<pre>\n%ignore=experimental_member_use\nimport 'package:meta/meta.dart' show mustBeConst;\n\nconst v = 3;\n\nint f() =&gt; g(v);\n\nint g(@mustBeConst int value) =&gt; value + 1;\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "non_const_call_to_literal_constructor",
+    "name": "Non const call to literal constructor",
+    "severity": "MAJOR",
+    "description": "<p>This instance creation must be 'const', because the &lt;constructorName&gt; constructor is marked as '@literal'.</p>\n<p>Try adding a 'const' keyword.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a constructor that has the <code>literal</code> annotation is invoked without using the <code>const</code> keyword, but all of the arguments to the constructor are constants. The annotation indicates that the constructor should be used to create a constant value whenever possible.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\nclass C {\n  @literal\n  const C();\n}\n\nC f() =&gt; C();\n</pre>\n<h3>Common fixes</h3>\n<p>Add the keyword <code>const</code> before the constructor invocation:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\nclass C {\n  @literal\n  const C();\n}\n\nvoid f() =&gt; const C();\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "non_nullable_equals_parameter",
+    "name": "Non nullable equals parameter",
+    "severity": "MAJOR",
+    "description": "<p>The parameter type of '==' operators should be non-nullable.</p>\n<p>Try using a non-nullable type.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when an override of the operator <code>==</code> has a parameter whose type is nullable. The language spec makes it impossible for the argument of the method to be <code>null</code>, and the parameter's type should reflect that.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the implementation of the operator <code>==</code> in <code>C</code> :</p>\n<pre>\nclass C {\n  @override\n  bool operator ==(Object? other) =&gt; false;\n}\n</pre>\n<h3>Common fixes</h3>\n<p>Make the parameter type be non-nullable:</p>\n<pre>\nclass C {\n  @override\n  bool operator ==(Object other) =&gt; false;\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "null_argument_to_non_null_type",
+    "name": "Null argument to non null type",
+    "severity": "MAJOR",
+    "description": "<p>'&lt;memberName&gt;' shouldn't be called with a 'null' argument for the non-nullable type argument '&lt;typeArgumentName&gt;'.</p>\n<p>Try adding a non-null argument.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when <code>null</code> is passed to either the constructor <code>Future.value</code> or the method <code>Completer.complete</code> when the type argument used to create the instance was non-nullable. Even though the type system can't express this restriction, passing in a <code>null</code> results in a runtime exception.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because <code>null</code> is being passed to the constructor <code>Future.value</code> even though the type argument is the non-nullable type <code>String</code>:</p>\n<pre>\nFuture&lt;String&gt; f() {\n  return Future.value(null);\n}\n</pre>\n<h3>Common fixes</h3>\n<p>Pass in a non-null value:</p>\n<pre>\nFuture&lt;String&gt; f() {\n  return Future.value('');\n}\n</pre>",
+    "type": "BUG",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "null_check_always_fails",
+    "name": "Null check always fails",
+    "severity": "MAJOR",
+    "description": "<p>This null-check will always throw an exception because the expression will always evaluate to 'null'.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when the null check operator (<code>!</code>) is used on an expression whose value can only be <code>null</code>. In such a case the operator always throws an exception, which likely isn't the intended behavior.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the function <code>g</code> will always return <code>null</code>, which means that the null check in <code>f</code> will always throw:</p>\n<pre>\nvoid f() {\n  g()!;\n}\n\nNull g() =&gt; null;\n</pre>\n<h3>Common fixes</h3>\n<p>If you intend to always throw an exception, then replace the null check with an explicit <code>throw</code> expression to make the intent more clear:</p>\n<pre>\nvoid f() {\n  g();\n  throw TypeError();\n}\n\nNull g() =&gt; null;\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "nullable_type_in_catch_clause",
+    "name": "Nullable type in catch clause",
+    "severity": "MAJOR",
+    "description": "<p>A potentially nullable type can't be used in an 'on' clause because it isn't valid to throw a nullable expression.</p>\n<p>Try using a non-nullable type.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when the type following <code>on</code> in a <code>catch</code> clause is a nullable type. It isn't valid to specify a nullable type because it isn't possible to catch <code>null</code> (because it's a runtime error to throw <code>null</code>).</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the exception type is specified to allow <code>null</code> when <code>null</code> can't be thrown:</p>\n<pre>\nvoid f() {\n  try {\n    // ...\n  } on FormatException? {\n    // ...\n  }\n}\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the question mark from the type:</p>\n<pre>\nvoid f() {\n  try {\n    // ...\n  } on FormatException {\n    // ...\n  }\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "override_on_non_overriding_member",
+    "name": "Override on non overriding member",
+    "severity": "MAJOR",
+    "description": "<p>The field doesn't override an inherited getter or setter.</p>\n<p>Try updating this class to match the superclass, or removing the override annotation.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "pattern_never_matches_value_type",
+    "name": "Pattern never matches value type",
+    "severity": "MAJOR",
+    "description": "<p>The matched value type '&lt;matchedValueType&gt;' can never match the required type '&lt;requiredType&gt;'.</p>\n<p>Try using a different pattern.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when the object's type can't be matched by the pattern.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because a <code>double</code> is matched by an <code>int</code> pattern, which can never succeed:</p>\n<pre>\nvoid f(String? s) {\n  if (s case int _) {}\n}\n</pre>\n<h3>Common fixes</h3>\n<p>If one of the types is wrong, then change one or both so the pattern match can succeed:</p>\n<pre>\nvoid f(String? s) {\n  if (s case String _) {}\n}\n</pre>\n<p>If the types are correct, then remove the pattern match:</p>\n<pre>\nvoid f(double x) {}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "receiver_of_type_never",
+    "name": "Receiver of type never",
+    "severity": "MAJOR",
+    "description": "<p>The receiver is of type 'Never', and will never complete with a value.</p>\n<p>Try checking for throw expressions or type errors in the receiver</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "redeclare_on_non_redeclaring_member",
+    "name": "Redeclare on non redeclaring member",
+    "severity": "MAJOR",
+    "description": "<p>The &lt;kind&gt; doesn't redeclare a &lt;kind&gt; declared in a superinterface.</p>\n<p>Try updating this member to match a declaration in a superinterface, or removing the redeclare annotation.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a member of an extension type is annotated with <code>@redeclare</code>, but none of the implemented interfaces has a member with the same name.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the member <code>n</code> declared by the extension type <code>E</code> is annotated with <code>@redeclare</code>, but <code>C</code> doesn't have a member named <code>n</code>:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\nclass C {\n  void m() {}\n}\n\nextension type E(C c) implements C {\n  @redeclare\n  void n() {}\n}\n</pre>\n<h3>Common fixes</h3>\n<p>If the annotated member has the right name, then remove the annotation:</p>\n<pre>\nclass C {\n  void m() {}\n}\n\nextension type E(C c) implements C {\n  void n() {}\n}\n</pre>\n<p>If the annotated member is suppose to replace a member from the implemented interfaces, then change the name of the annotated member to match the member being replaced:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\nclass C {\n  void m() {}\n}\n\nextension type E(C c) implements C {\n  @redeclare\n  void m() {}\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "removed_lint_use",
+    "name": "Removed lint use",
+    "severity": "MAJOR",
+    "description": "<p>'&lt;ruleName&gt;' was removed in Dart '&lt;since&gt;'</p>\n<p>Remove the reference to '&lt;ruleName&gt;'.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a lint that has been removed is used in an analysis options file. Because the lint no longer exists, referencing it will have no effect.</p>\n<h3>Example</h3>\n<p>Assuming that the lint <code>removed_lint</code> has been removed, the following options file produces this diagnostic:</p>\n<pre>\n%uri=\"analysis_options.yaml\"\nlinter:\n  rules:\n  - always_put_required_named_parameters_first\n  - removed_lint\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the reference to the lint code:</p>\n<pre>\n%uri=\"analysis_options.yaml\"\nlinter:\n  rules:\n  - always_put_required_named_parameters_first\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "replaced_lint_use",
+    "name": "Replaced lint use",
+    "severity": "MAJOR",
+    "description": "<p>'&lt;ruleName&gt;' was replaced by '&lt;replacement&gt;' in Dart '&lt;since&gt;'.</p>\n<p>Replace '&lt;ruleName&gt;' with '&lt;replacement&gt;'.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "return_of_do_not_store",
+    "name": "Return of do not store",
+    "severity": "MAJOR",
+    "description": "<p>'&lt;invokedFunction&gt;' is annotated with 'doNotStore' and shouldn't be returned unless '&lt;returningFunction&gt;' is also annotated.</p>\n<p>Annotate '&lt;returningFunction&gt;' with 'doNotStore'.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a value that is annotated with the <code>doNotStore</code> annotation is returned from a method, getter, or function that doesn't have the same annotation.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the result of invoking <code>f</code> shouldn't be stored, but the function <code>g</code> isn't annotated to preserve that semantic:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\n@doNotStore\nint f() =&gt; 0;\n\nint g() =&gt; f();\n</pre>\n<h3>Common fixes</h3>\n<p>If the value that shouldn't be stored is the correct value to return, then mark the function with the <code>doNotStore</code> annotation:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\n@doNotStore\nint f() =&gt; 0;\n\n@doNotStore\nint g() =&gt; f();\n</pre>\n<p>Otherwise, return a different value from the function:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\n@doNotStore\nint f() =&gt; 0;\n\nint g() =&gt; 0;\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "sdk_version_as_expression_in_const_context",
+    "name": "Sdk version as expression in const context",
+    "severity": "MAJOR",
+    "description": "<p>The use of an as expression in a constant expression wasn't supported until version 2.3.2, but this code is required to be able to run on earlier versions.</p>\n<p>Try updating the SDK constraints.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when an <code>as</code> expression inside a constant context is found in code that has an SDK constraint whose lower bound is less than 2.3.2. Using an <code>as</code> expression in a constant context wasn't supported in earlier versions, so this code won't be able to run against earlier versions of the SDK.</p>\n<h3>Example</h3>\n<p>Here's an example of a pubspec that defines an SDK constraint with a lower bound of less than 2.3.2:</p>\n<pre>\n%uri=\"pubspec.yaml\"\nenvironment:\n  sdk: '&gt;=2.1.0 &lt;2.4.0'\n</pre>\n<p>In the package that has that pubspec, code like the following produces this diagnostic:</p>\n<pre>\nconst num n = 3;\nconst int i = n as int;\n</pre>\n<h3>Common fixes</h3>\n<p>If you don't need to support older versions of the SDK, then you can increase the SDK constraint to allow the expression to be used:</p>\n<pre>\nenvironment:\n  sdk: '&gt;=2.3.2 &lt;2.4.0'\n</pre>\n<p>If you need to support older versions of the SDK, then either rewrite the code to not use an <code>as</code> expression, or change the code so that the <code>as</code> expression isn't in a constant context:</p>\n<pre>\nnum x = 3;\nint y = x as int;\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "sdk_version_async_exported_from_core",
+    "name": "Sdk version async exported from core",
+    "severity": "MAJOR",
+    "description": "<p>The class '&lt;p0&gt;' wasn't exported from 'dart:core' until version 2.1, but this code is required to be able to run on earlier versions.</p>\n<p>Try either importing 'dart:async' or updating the SDK constraints.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when either the class <code>Future</code> or <code>Stream</code> is referenced in a library that doesn't import <code>dart:async</code> in code that has an SDK constraint whose lower bound is less than 2.1.0. In earlier versions, these classes weren't defined in <code>dart:core</code>, so the import was necessary.</p>\n<h3>Example</h3>\n<p>Here's an example of a pubspec that defines an SDK constraint with a lower bound of less than 2.1.0:</p>\n<pre>\n%uri=\"pubspec.yaml\"\nenvironment:\n  sdk: '&gt;=2.0.0 &lt;2.4.0'\n</pre>\n<p>In the package that has that pubspec, code like the following produces this diagnostic:</p>\n<pre>\nvoid f(Future f) {}\n</pre>\n<h3>Common fixes</h3>\n<p>If you don't need to support older versions of the SDK, then you can increase the SDK constraint to allow the classes to be referenced:</p>\n<pre>\nenvironment:\n  sdk: '&gt;=2.1.0 &lt;2.4.0'\n</pre>\n<p>If you need to support older versions of the SDK, then import the <code>dart:async</code> library.</p>\n<pre>\nimport 'dart:async';\n\nvoid f(Future f) {}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "sdk_version_bool_operator_in_const_context",
+    "name": "Sdk version bool operator in const context",
+    "severity": "MAJOR",
+    "description": "<p>The use of the operator '&lt;p0&gt;' for 'bool' operands in a constant context wasn't supported until version 2.3.2, but this code is required to be able to run on earlier versions.</p>\n<p>Try updating the SDK constraints.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when any use of the <code>&amp;</code>, <code>|</code>, or <code>^</code> operators on the class <code>bool</code> inside a constant context is found in code that has an SDK constraint whose lower bound is less than 2.3.2. Using these operators in a constant context wasn't supported in earlier versions, so this code won't be able to run against earlier versions of the SDK.</p>\n<h3>Example</h3>\n<p>Here's an example of a pubspec that defines an SDK constraint with a lower bound of less than 2.3.2:</p>\n<pre>\n%uri=\"pubspec.yaml\"\nenvironment:\n  sdk: '&gt;=2.1.0 &lt;2.4.0'\n</pre>\n<p>In the package that has that pubspec, code like the following produces this diagnostic:</p>\n<pre>\nconst bool a = true;\nconst bool b = false;\nconst bool c = a &amp; b;\n</pre>\n<h3>Common fixes</h3>\n<p>If you don't need to support older versions of the SDK, then you can increase the SDK constraint to allow the operators to be used:</p>\n<pre>\nenvironment:\n sdk: '&gt;=2.3.2 &lt;2.4.0'\n</pre>\n<p>If you need to support older versions of the SDK, then either rewrite the code to not use these operators, or change the code so that the expression isn't in a constant context:</p>\n<pre>\nconst bool a = true;\nconst bool b = false;\nbool c = a &amp; b;\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "sdk_version_constructor_tearoffs",
+    "name": "Sdk version constructor tearoffs",
+    "severity": "MAJOR",
+    "description": "<p>Tearing off a constructor requires the 'constructor-tearoffs' language feature.</p>\n<p>Try updating your 'pubspec.yaml' to set the minimum SDK constraint to 2.15 or higher, and running 'pub get'.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a constructor tear-off is found in code that has an SDK constraint whose lower bound is less than 2.15. Constructor tear-offs weren't supported in earlier versions, so this code won't be able to run against earlier versions of the SDK.</p>\n<h3>Example</h3>\n<p>Here's an example of a pubspec that defines an SDK constraint with a lower bound of less than 2.15:</p>\n<pre>\n%uri=\"pubspec.yaml\"\nenvironment:\n  sdk: '&gt;=2.9.0 &lt;2.15.0'\n</pre>\n<p>In the package that has that pubspec, code like the following produces this diagnostic:</p>\n<pre>\n%language=2.14\nvar setConstructor = Set.identity;\n</pre>\n<h3>Common fixes</h3>\n<p>If you don't need to support older versions of the SDK, then you can increase the SDK constraint to allow the operator to be used:</p>\n<pre>\nenvironment:\n  sdk: '&gt;=2.15.0 &lt;2.16.0'\n</pre>\n<p>If you need to support older versions of the SDK, then rewrite the code to not use constructor tear-offs:</p>\n<pre>\n%language=2.14\nvar setConstructor = () =&gt; Set.identity();\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "sdk_version_eq_eq_operator_in_const_context",
+    "name": "Sdk version eq eq operator in const context",
+    "severity": "MAJOR",
+    "description": "<p>Using the operator '==' for non-primitive types wasn't supported until version 2.3.2, but this code is required to be able to run on earlier versions.</p>\n<p>Try updating the SDK constraints.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when the operator <code>==</code> is used on a non-primitive type inside a constant context is found in code that has an SDK constraint whose lower bound is less than 2.3.2. Using this operator in a constant context wasn't supported in earlier versions, so this code won't be able to run against earlier versions of the SDK.</p>\n<h3>Example</h3>\n<p>Here's an example of a pubspec that defines an SDK constraint with a lower bound of less than 2.3.2:</p>\n<pre>\n%uri=\"pubspec.yaml\"\nenvironment:\n  sdk: '&gt;=2.1.0 &lt;2.4.0'\n</pre>\n<p>In the package that has that pubspec, code like the following produces this diagnostic:</p>\n<pre>\n%language=2.9\nclass C {}\nconst C a = null;\nconst C b = null;\nconst bool same = a == b;\n</pre>\n<h3>Common fixes</h3>\n<p>If you don't need to support older versions of the SDK, then you can increase the SDK constraint to allow the operator to be used:</p>\n<pre>\nenvironment:\n  sdk: '&gt;=2.3.2 &lt;2.4.0'\n</pre>\n<p>If you need to support older versions of the SDK, then either rewrite the code to not use the <code>==</code> operator, or change the code so that the expression isn't in a constant context:</p>\n<pre>\n%language=2.9\nclass C {}\nconst C a = null;\nconst C b = null;\nbool same = a == b;\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "sdk_version_extension_methods",
+    "name": "Sdk version extension methods",
+    "severity": "MAJOR",
+    "description": "<p>Extension methods weren't supported until version 2.6.0, but this code is required to be able to run on earlier versions.</p>\n<p>Try updating the SDK constraints.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when an extension declaration or an extension override is found in code that has an SDK constraint whose lower bound is less than 2.6.0. Using extensions wasn't supported in earlier versions, so this code won't be able to run against earlier versions of the SDK.</p>\n<h3>Example</h3>\n<p>Here's an example of a pubspec that defines an SDK constraint with a lower bound of less than 2.6.0:</p>\n<pre>\n%uri=\"pubspec.yaml\"\nenvironment:\n sdk: '&gt;=2.4.0 &lt;2.7.0'\n</pre>\n<p>In the package that has that pubspec, code like the following produces this diagnostic:</p>\n<pre>\nextension E on String {\n  void sayHello() {\n    print('Hello $this');\n  }\n}\n</pre>\n<h3>Common fixes</h3>\n<p>If you don't need to support older versions of the SDK, then you can increase the SDK constraint to allow the syntax to be used:</p>\n<pre>\nenvironment:\n  sdk: '&gt;=2.6.0 &lt;2.7.0'\n</pre>\n<p>If you need to support older versions of the SDK, then rewrite the code to not make use of extensions. The most common way to do this is to rewrite the members of the extension as top-level functions (or methods) that take the value that would have been bound to <code>this</code> as a parameter:</p>\n<pre>\nvoid sayHello(String s) {\n  print('Hello $s');\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "sdk_version_gt_gt_gt_operator",
+    "name": "Sdk version gt gt gt operator",
+    "severity": "MAJOR",
+    "description": "<p>The operator '&gt;&gt;&gt;' wasn't supported until version 2.14.0, but this code is required to be able to run on earlier versions.</p>\n<p>Try updating the SDK constraints.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when the operator <code>&gt;&gt;&gt;</code> is used in code that has an SDK constraint whose lower bound is less than 2.14.0. This operator wasn't supported in earlier versions, so this code won't be able to run against earlier versions of the SDK.</p>\n<h3>Example</h3>\n<p>Here's an example of a pubspec that defines an SDK constraint with a lower bound of less than 2.14.0:</p>\n<pre>\n%uri=\"pubspec.yaml\"\nenvironment:\n sdk: '&gt;=2.0.0 &lt;2.15.0'\n</pre>\n<p>In the package that has that pubspec, code like the following produces this diagnostic:</p>\n<pre>\nint x = 3 &gt;&gt;&gt; 4;\n</pre>\n<h3>Common fixes</h3>\n<p>If you don't need to support older versions of the SDK, then you can increase the SDK constraint to allow the operator to be used:</p>\n<pre>\nenvironment:\n  sdk: '&gt;=2.14.0 &lt;2.15.0'\n</pre>\n<p>If you need to support older versions of the SDK, then rewrite the code to not use the <code>&gt;&gt;&gt;</code> operator:</p>\n<pre>\nint x = logicalShiftRight(3, 4);\n\nint logicalShiftRight(int leftOperand, int rightOperand) {\n  int divisor = 1 &lt;&lt; rightOperand;\n  if (divisor == 0) {\n    return 0;\n  }\n  return leftOperand ~/ divisor;\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "sdk_version_is_expression_in_const_context",
+    "name": "Sdk version is expression in const context",
+    "severity": "MAJOR",
+    "description": "<p>The use of an is expression in a constant context wasn't supported until version 2.3.2, but this code is required to be able to run on earlier versions.</p>\n<p>Try updating the SDK constraints.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when an <code>is</code> expression inside a constant context is found in code that has an SDK constraint whose lower bound is less than 2.3.2. Using an <code>is</code> expression in a constant context wasn't supported in earlier versions, so this code won't be able to run against earlier versions of the SDK.</p>\n<h3>Example</h3>\n<p>Here's an example of a pubspec that defines an SDK constraint with a lower bound of less than 2.3.2:</p>\n<pre>\n%uri=\"pubspec.yaml\"\nenvironment:\n  sdk: '&gt;=2.1.0 &lt;2.4.0'\n</pre>\n<p>In the package that has that pubspec, code like the following produces this diagnostic:</p>\n<pre>\nconst Object x = 4;\nconst y = x is int ? 0 : 1;\n</pre>\n<h3>Common fixes</h3>\n<p>If you don't need to support older versions of the SDK, then you can increase the SDK constraint to allow the expression to be used:</p>\n<pre>\nenvironment:\n  sdk: '&gt;=2.3.2 &lt;2.4.0'\n</pre>\n<p>If you need to support older versions of the SDK, then either rewrite the code to not use the <code>is</code> operator, or, if that isn't possible, change the code so that the <code>is</code> expression isn't in a constant context:</p>\n<pre>\nconst Object x = 4;\nvar y = x is int ? 0 : 1;\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "sdk_version_never",
+    "name": "Sdk version never",
+    "severity": "MAJOR",
+    "description": "<p>The type 'Never' wasn't supported until version 2.12.0, but this code is required to be able to run on earlier versions.</p>\n<p>Try updating the SDK constraints.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a reference to the class <code>Never</code> is found in code that has an SDK constraint whose lower bound is less than 2.12.0. This class wasn't defined in earlier versions, so this code won't be able to run against earlier versions of the SDK.</p>\n<h3>Example</h3>\n<p>Here's an example of a pubspec that defines an SDK constraint with a lower bound of less than 2.12.0:</p>\n<pre>\n%uri=\"pubspec.yaml\"\nenvironment:\n  sdk: '&gt;=2.5.0 &lt;2.6.0'\n</pre>\n<p>In the package that has that pubspec, code like the following produces this diagnostic:</p>\n<pre>\n%language=2.9\nNever n;\n</pre>\n<h3>Common fixes</h3>\n<p>If you don't need to support older versions of the SDK, then you can increase the SDK constraint to allow the type to be used:</p>\n<pre>\nenvironment:\n  sdk: '&gt;=2.12.0 &lt;2.13.0'\n</pre>\n<p>If you need to support older versions of the SDK, then rewrite the code to not reference this class:</p>\n<pre>\ndynamic x;\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "sdk_version_set_literal",
+    "name": "Sdk version set literal",
+    "severity": "MAJOR",
+    "description": "<p>Set literals weren't supported until version 2.2, but this code is required to be able to run on earlier versions.</p>\n<p>Try updating the SDK constraints.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a set literal is found in code that has an SDK constraint whose lower bound is less than 2.2.0. Set literals weren't supported in earlier versions, so this code won't be able to run against earlier versions of the SDK.</p>\n<h3>Example</h3>\n<p>Here's an example of a pubspec that defines an SDK constraint with a lower bound of less than 2.2.0:</p>\n<pre>\n%uri=\"pubspec.yaml\"\nenvironment:\n  sdk: '&gt;=2.1.0 &lt;2.4.0'\n</pre>\n<p>In the package that has that pubspec, code like the following produces this diagnostic:</p>\n<pre>\nvar s = &lt;int&gt;{};\n</pre>\n<h3>Common fixes</h3>\n<p>If you don't need to support older versions of the SDK, then you can increase the SDK constraint to allow the syntax to be used:</p>\n<pre>\nenvironment:\n  sdk: '&gt;=2.2.0 &lt;2.4.0'\n</pre>\n<p>If you do need to support older versions of the SDK, then replace the set literal with code that creates the set without the use of a literal:</p>\n<pre>\nvar s = new Set&lt;int&gt;();\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "sdk_version_since",
+    "name": "Sdk version since",
+    "severity": "MAJOR",
+    "description": "<p>This API is available since SDK &lt;availableVersion&gt;, but constraints '&lt;versionConstraints&gt;' don't guarantee it.</p>\n<p>Try updating the SDK constraints.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "sdk_version_ui_as_code",
+    "name": "Sdk version ui as code",
+    "severity": "MAJOR",
+    "description": "<p>The for, if, and spread elements weren't supported until version 2.3.0, but this code is required to be able to run on earlier versions.</p>\n<p>Try updating the SDK constraints.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a for, if, or spread element is found in code that has an SDK constraint whose lower bound is less than 2.3.0. Using a for, if, or spread element wasn't supported in earlier versions, so this code won't be able to run against earlier versions of the SDK.</p>\n<h3>Example</h3>\n<p>Here's an example of a pubspec that defines an SDK constraint with a lower bound of less than 2.3.0:</p>\n<pre>\n%uri=\"pubspec.yaml\"\nenvironment:\n  sdk: '&gt;=2.2.0 &lt;2.4.0'\n</pre>\n<p>In the package that has that pubspec, code like the following produces this diagnostic:</p>\n<pre>\nvar digits = [for (int i = 0; i &lt; 10; i++) i];\n</pre>\n<h3>Common fixes</h3>\n<p>If you don't need to support older versions of the SDK, then you can increase the SDK constraint to allow the syntax to be used:</p>\n<pre>\nenvironment:\n  sdk: '&gt;=2.3.0 &lt;2.4.0'\n</pre>\n<p>If you need to support older versions of the SDK, then rewrite the code to not make use of those elements:</p>\n<pre>\nvar digits = _initializeDigits();\n\nList&lt;int&gt; _initializeDigits() {\n  var digits = &lt;int&gt;[];\n  for (int i = 0; i &lt; 10; i++) {\n    digits.add(i);\n  }\n  return digits;\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "sdk_version_ui_as_code_in_const_context",
+    "name": "Sdk version ui as code in const context",
+    "severity": "MAJOR",
+    "description": "<p>The if and spread elements weren't supported in constant expressions until version 2.5.0, but this code is required to be able to run on earlier versions.</p>\n<p>Try updating the SDK constraints.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when an if or spread element inside a constant context is found in code that has an SDK constraint whose lower bound is less than 2.5.0. Using an if or spread element inside a constant context wasn't supported in earlier versions, so this code won't be able to run against earlier versions of the SDK.</p>\n<h3>Example</h3>\n<p>Here's an example of a pubspec that defines an SDK constraint with a lower bound of less than 2.5.0:</p>\n<pre>\n%uri=\"pubspec.yaml\"\nenvironment:\n  sdk: '&gt;=2.4.0 &lt;2.6.0'\n</pre>\n<p>In the package that has that pubspec, code like the following produces this diagnostic:</p>\n<pre>\nconst a = [1, 2];\nconst b = [...a];\n</pre>\n<h3>Common fixes</h3>\n<p>If you don't need to support older versions of the SDK, then you can increase the SDK constraint to allow the syntax to be used:</p>\n<pre>\nenvironment:\n  sdk: '&gt;=2.5.0 &lt;2.6.0'\n</pre>\n<p>If you need to support older versions of the SDK, then rewrite the code to not make use of those elements:</p>\n<pre>\nconst a = [1, 2];\nconst b = [1, 2];\n</pre>\n<p>If that isn't possible, change the code so that the element isn't in a constant context:</p>\n<pre>\nconst a = [1, 2];\nvar b = [...a];\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "strict_raw_type",
+    "name": "Strict raw type",
+    "severity": "MAJOR",
+    "description": "<p>The generic type '&lt;type&gt;' should have explicit type arguments but doesn't.</p>\n<p>Use explicit type arguments for '&lt;type&gt;'.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "subtype_of_sealed_class",
+    "name": "Subtype of sealed class",
+    "severity": "MAJOR",
+    "description": "<p>The class '&lt;name&gt;' shouldn't be extended, mixed in, or implemented because it's sealed.</p>\n<p>Try composing instead of inheriting, or refer to the documentation of '&lt;name&gt;' for more information.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a sealed class (one that either has the <code>sealed</code> annotation or inherits or mixes in a sealed class) is referenced in either the <code>extends</code>, <code>implements</code>, or <code>with</code> clause of a class or mixin declaration if the declaration isn't in the same package as the sealed class.</p>\n<h3>Example</h3>\n<p>Given a library in a package other than the package being analyzed that contains the following:</p>\n<pre>\n%uri=\"package:a/a.dart\"\nimport 'package:meta/meta.dart';\n\nclass A {}\n\n@sealed\nclass B {}\n</pre>\n<p>The following code produces this diagnostic because <code>C</code>, which isn't in the same package as <code>B</code>, is extending the sealed class <code>B</code>:</p>\n<pre>\nimport 'package:a/a.dart';\n\nclass C extends B {}\n</pre>\n<h3>Common fixes</h3>\n<p>If the class doesn't need to be a subtype of the sealed class, then change the declaration so that it isn't:</p>\n<pre>\nimport 'package:a/a.dart';\n\nclass B extends A {}\n</pre>\n<p>If the class needs to be a subtype of the sealed class, then either change the sealed class so that it's no longer sealed or move the subclass into the same package as the sealed class.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "tearoff_with_must_be_const_parameter",
+    "name": "Tearoff with must be const parameter",
+    "severity": "MAJOR",
+    "description": "<p>The function '&lt;name&gt;' has a parameter marked as '@mustBeConst' and can't be torn off.</p>\n<p>Try calling the function directly with a constant argument.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "text_direction_code_point_in_comment",
+    "name": "Text direction code point in comment",
+    "severity": "MAJOR",
+    "description": "<p>The Unicode code point 'U+&lt;codePoint&gt;' changes the appearance of text from how it's interpreted by the compiler.</p>\n<p>Try removing the code point or using the Unicode escape sequence '\\u&lt;codePoint&gt;'.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when it encounters source that contains text direction Unicode code points. These code points cause source code in either a string literal or a comment to be interpreted and compiled differently than how it appears in editors, leading to possible security vulnerabilities.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic twice because there are hidden characters at the start and end of the label string:</p>\n<pre>\nvar label = 'Interactive text';\n</pre>\n<h3>Common fixes</h3>\n<p>If the code points are intended to be included in the string literal, then escape them:</p>\n<pre>\nvar label = '\\u202AInteractive text\\u202C';\n</pre>\n<p>If the code points aren't intended to be included in the string literal, then remove them:</p>\n<pre>\nvar label = 'Interactive text';\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "text_direction_code_point_in_literal",
+    "name": "Text direction code point in literal",
+    "severity": "MAJOR",
+    "description": "<p>The Unicode code point 'U+&lt;codePoint&gt;' changes the appearance of text from how it's interpreted by the compiler.</p>\n<p>Try removing the code point or using the Unicode escape sequence '\\u&lt;codePoint&gt;'.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when it encounters source that contains text direction Unicode code points. These code points cause source code in either a string literal or a comment to be interpreted and compiled differently than how it appears in editors, leading to possible security vulnerabilities.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic twice because there are hidden characters at the start and end of the label string:</p>\n<pre>\nvar label = 'Interactive text';\n</pre>\n<h3>Common fixes</h3>\n<p>If the code points are intended to be included in the string literal, then escape them:</p>\n<pre>\nvar label = '\\u202AInteractive text\\u202C';\n</pre>\n<p>If the code points aren't intended to be included in the string literal, then remove them:</p>\n<pre>\nvar label = 'Interactive text';\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "undefined_hidden_name",
+    "name": "Undefined hidden name",
+    "severity": "MAJOR",
+    "description": "<p>The library '&lt;library&gt;' doesn't export a member with the hidden name '&lt;name&gt;'.</p>\n<p>Try removing the name from the list of hidden members.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a hide combinator includes a name that isn't defined by the library being imported.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because <code>dart:math</code> doesn't define the name <code>String</code>:</p>\n<pre>\nimport 'dart:math' hide String, max;\n\nvar x = min(0, 1);\n</pre>\n<h3>Common fixes</h3>\n<p>If a different name should be hidden, then correct the name. Otherwise, remove the name from the list:</p>\n<pre>\nimport 'dart:math' hide max;\n\nvar x = min(0, 1);\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "undefined_referenced_parameter",
+    "name": "Undefined referenced parameter",
+    "severity": "MAJOR",
+    "description": "<p>The parameter '&lt;undefinedParameterName&gt;' isn't defined by '&lt;targetedMemberName&gt;'.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when an annotation of the form <code>UseResult.unless(parameterDefined: parameterName)</code> specifies a parameter name that isn't defined by the annotated function.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the function <code>f</code> doesn't have a parameter named <code>b</code>:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\n@UseResult.unless(parameterDefined: 'b')\nint f([int? a]) =&gt; a ?? 0;\n</pre>\n<h3>Common fixes</h3>\n<p>Change the argument named <code>parameterDefined</code> to match the name of one of the parameters to the function:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\n@UseResult.unless(parameterDefined: 'a')\nint f([int? a]) =&gt; a ?? 0;\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "undefined_shown_name",
+    "name": "Undefined shown name",
+    "severity": "MAJOR",
+    "description": "<p>The library '&lt;library&gt;' doesn't export a member with the shown name '&lt;name&gt;'.</p>\n<p>Try removing the name from the list of shown members.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a show combinator includes a name that isn't defined by the library being imported.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because <code>dart:math</code> doesn't define the name <code>String</code>:</p>\n<pre>\nimport 'dart:math' show min, String;\n\nvar x = min(0, 1);\n</pre>\n<h3>Common fixes</h3>\n<p>If a different name should be shown, then correct the name. Otherwise, remove the name from the list:</p>\n<pre>\nimport 'dart:math' show min;\n\nvar x = min(0, 1);\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "unignorable_ignore",
+    "name": "Unignorable ignore",
+    "severity": "MAJOR",
+    "description": "<p>The diagnostic '&lt;diagnosticName&gt;' can't be ignored.</p>\n<p>Try removing the name from the list, or removing the whole comment if this is the only name in the list.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "unnecessary_cast",
+    "name": "Unnecessary cast",
+    "severity": "MAJOR",
+    "description": "<p>Unnecessary cast.</p>\n<p>Try removing the cast.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when the value being cast is already known to be of the type that it's being cast to.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because <code>n</code> is already known to be an <code>int</code> as a result of the <code>is</code> test:</p>\n<pre>\nvoid f(num n) {\n  if (n is int) {\n    (n as int).isEven;\n  }\n}\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the unnecessary cast:</p>\n<pre>\nvoid f(num n) {\n  if (n is int) {\n    n.isEven;\n  }\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "unnecessary_cast_pattern",
+    "name": "Unnecessary cast pattern",
+    "severity": "MAJOR",
+    "description": "<p>Unnecessary cast pattern.</p>\n<p>Try removing the cast pattern.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a cast pattern is used on a value that is known to be of the specified type.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the cast <code>as num</code> is known to always succeed because the type of <code>z</code> is <code>int</code>:</p>\n<pre>\nvoid f(int x) {\n  if (x case var z as num) {\n    print(z);\n  }\n}\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the cast pattern:</p>\n<pre>\nvoid f(int x) {\n  if (x case var z) {\n    print(z);\n  }\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "unnecessary_import",
+    "name": "Unnecessary import",
+    "severity": "MINOR",
+    "description": "<p>The import of '&lt;unnecessaryUri&gt;' is unnecessary because all of the used elements are also provided by the import of '&lt;reasonUri&gt;'.</p>\n<p>Try removing the import directive.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when an import isn't needed because all of the names that are imported and referenced within the importing library are also visible through another import.</p>\n<h3>Example</h3>\n<p>Given a file <code>a.dart</code> that contains the following:</p>\n<pre>\n%uri=\"lib/a.dart\"\nclass A {}\n</pre>\n<p>And, given a file <code>b.dart</code> that contains the following:</p>\n<pre>\n%uri=\"lib/b.dart\"\nexport 'a.dart';\n\nclass B {}\n</pre>\n<p>The following code produces this diagnostic because the class <code>A</code>, which is imported from <code>a.dart</code>, is also imported from <code>b.dart</code>. Removing the import of <code>a.dart</code> leaves the semantics unchanged:</p>\n<pre>\nimport 'a.dart';\nimport 'b.dart';\n\nvoid f(A a, B b) {}\n</pre>\n<h3>Common fixes</h3>\n<p>If the import isn't needed, then remove it.</p>\n<p>If some of the names imported by this import are intended to be used but aren't yet, and if those names aren't imported by other imports, then add the missing references to those names.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "unnecessary_nan_comparison",
+    "name": "Unnecessary nan comparison",
+    "severity": "MAJOR",
+    "description": "<p>A double can't equal 'double.nan', so the condition is always 'false'.</p>\n<p>Try using 'double.isNan', or removing the condition.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a value is compared to <code>double.nan</code> using either <code>==</code> or <code>!=</code>.</p>\n<p>Dart follows the IEEE 754 floating-point standard for the semantics of floating point operations, which states that, for any floating point value <code>x</code> (including NaN, positive infinity, and negative infinity), - <code>NaN == x</code> is always false - <code>NaN != x</code> is always true</p>\n<p>As a result, comparing any value to NaN is pointless because the result is already known (based on the comparison operator being used).</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because <code>d</code> is being compared to <code>double.nan</code>:</p>\n<pre>\nbool isNaN(double d) =&gt; d == double.nan;\n</pre>\n<h3>Common fixes</h3>\n<p>Use the getter <code>double.isNaN</code> instead:</p>\n<pre>\nbool isNaN(double d) =&gt; d.isNaN;\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "unnecessary_no_such_method",
+    "name": "Unnecessary no such method",
+    "severity": "MAJOR",
+    "description": "<p>Unnecessary 'noSuchMethod' declaration.</p>\n<p>Try removing the declaration of 'noSuchMethod'.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when there's a declaration of <code>noSuchMethod</code>, the only thing the declaration does is invoke the overridden declaration, and the overridden declaration isn't the declaration in <code>Object</code>.</p>\n<p>Overriding the implementation of <code>Object</code>'s <code>noSuchMethod</code> (no matter what the implementation does) signals to the analyzer that it shouldn't flag any inherited abstract methods that aren't implemented in that class. This works even if the overriding implementation is inherited from a superclass, so there's no value to declare it again in a subclass.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the declaration of <code>noSuchMethod</code> in <code>A</code> makes the declaration of <code>noSuchMethod</code> in <code>B</code> unnecessary:</p>\n<pre>\nclass A {\n  @override\n  dynamic noSuchMethod(x) =&gt; super.noSuchMethod(x);\n}\n\nclass B extends A {\n  @override\n  dynamic noSuchMethod(y) {\n    return super.noSuchMethod(y);\n  }\n}\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the unnecessary declaration:</p>\n<pre>\nclass A {\n  @override\n  dynamic noSuchMethod(x) =&gt; super.noSuchMethod(x);\n}\n\nclass B extends A {}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "unnecessary_non_null_assertion",
+    "name": "Unnecessary non null assertion",
+    "severity": "MAJOR",
+    "description": "<p>The '!' will have no effect because the receiver can't be null.</p>\n<p>Try removing the '!' operator.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when the operand of the <code>!</code> operator can't be <code>null</code>.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because <code>x</code> can't be <code>null</code>:</p>\n<pre>\nint f(int x) {\n  return x!;\n}\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the null check operator (<code>!</code>):</p>\n<pre>\nint f(int x) {\n  return x;\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "unnecessary_null_assert_pattern",
+    "name": "Unnecessary null assert pattern",
+    "severity": "MAJOR",
+    "description": "<p>The null-assert pattern will have no effect because the matched type isn't nullable.</p>\n<p>Try replacing the null-assert pattern with its nested pattern.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a null-assert pattern is used to match a value that isn't nullable.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the variable <code>x</code> isn't nullable:</p>\n<pre>\nvoid f(int x) {\n  if (x case var a! when a &gt; 0) {}\n}\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the null-assert pattern:</p>\n<pre>\nvoid f(int x) {\n  if (x case var a when a &gt; 0) {}\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "unnecessary_null_check_pattern",
+    "name": "Unnecessary null check pattern",
+    "severity": "MAJOR",
+    "description": "<p>The null-check pattern will have no effect because the matched type isn't nullable.</p>\n<p>Try replacing the null-check pattern with its nested pattern.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a null-check pattern is used to match a value that isn't nullable.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the value <code>x</code> isn't nullable:</p>\n<pre>\nvoid f(int x) {\n  if (x case var a? when a &gt; 0) {}\n}\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the null-check pattern:</p>\n<pre>\nvoid f(int x) {\n  if (x case var a when a &gt; 0) {}\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "unnecessary_question_mark",
+    "name": "Unnecessary question mark",
+    "severity": "MAJOR",
+    "description": "<p>The '?' is unnecessary because '&lt;typeName&gt;' is nullable without it.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when either the type <code>dynamic</code> or the type <code>Null</code> is followed by a question mark. Both of these types are inherently nullable so the question mark doesn't change the semantics.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the question mark following <code>dynamic</code> isn't necessary:</p>\n<pre>\ndynamic? x;\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the unneeded question mark:</p>\n<pre>\ndynamic x;\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "unnecessary_set_literal",
+    "name": "Unnecessary set literal",
+    "severity": "MAJOR",
+    "description": "<p>Braces unnecessarily wrap this expression in a set literal.</p>\n<p>Try removing the set literal around the expression.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a function that has a return type of <code>void</code>, <code>Future&lt;void&gt;</code>, or <code>FutureOr&lt;void&gt;</code> uses an expression function body (<code>=&gt;</code>) and the returned value is a literal set containing a single element.</p>\n<p>Although the language allows it, returning a value from a <code>void</code> function isn't useful because it can't be used at the call site. In this particular case the return is often due to a misunderstanding about the syntax. The braces aren't necessary and can be removed.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the closure being passed to <code>g</code> has a return type of <code>void</code>, but is returning a set:</p>\n<pre>\nvoid f() {\n  g(() =&gt; {1});\n}\n\nvoid g(void Function() p) {}\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the braces from around the value:</p>\n<pre>\nvoid f() {\n  g(() =&gt; 1);\n}\n\nvoid g(void Function() p) {}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "unnecessary_type_check",
+    "name": "Unnecessary type check",
+    "severity": "MAJOR",
+    "description": "<p>Unnecessary type check; the result is always 'false'.</p>\n<p>Try correcting the type check, or removing the type check.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when the value of a type check (using either <code>is</code> or <code>is!</code>) is known at compile time.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the test <code>a is Object?</code> is always <code>true</code>:</p>\n<pre>\nbool f&lt;T&gt;(T a) =&gt; a is Object?;\n</pre>\n<h3>Common fixes</h3>\n<p>If the type check doesn't check what you intended to check, then change the test:</p>\n<pre>\nbool f&lt;T&gt;(T a) =&gt; a is Object;\n</pre>\n<p>If the type check does check what you intended to check, then replace the type check with its known value or completely remove it:</p>\n<pre>\nbool f&lt;T&gt;(T a) =&gt; true;\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "unnecessary_wildcard_pattern",
+    "name": "Unnecessary wildcard pattern",
+    "severity": "MAJOR",
+    "description": "<p>Unnecessary wildcard pattern.</p>\n<p>Try removing the wildcard pattern.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a wildcard pattern is used in either an and (<code>&amp;&amp;</code>) pattern or an or (<code>||</code>) pattern.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the wildcard pattern (<code>_</code>) will always succeed, making it's use in an and pattern unnecessary:</p>\n<pre>\nvoid f(Object? x) {\n  if (x case _ &amp;&amp; 0) {}\n}\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the use of the wildcard pattern:</p>\n<pre>\nvoid f(Object? x) {\n  if (x case 0) {}\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "unreachable_switch_case",
+    "name": "Unreachable switch case",
+    "severity": "MAJOR",
+    "description": "<p>This case is covered by the previous cases.</p>\n<p>Try removing the case clause, or restructuring the preceding patterns.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a <code>case</code> clause in a <code>switch</code> statement doesn't match anything because all of the matchable values are matched by an earlier <code>case</code> clause.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the value <code>1</code> was matched in the preceding case:</p>\n<pre>\nvoid f(int x) {\n  switch (x) {\n    case 1:\n      print('one');\n    case 1:\n      print('two');\n  }\n}\n</pre>\n<h3>Common fixes</h3>\n<p>Change one or both of the conflicting cases to match different values:</p>\n<pre>\nvoid f(int x) {\n  switch (x) {\n    case 1:\n      print('one');\n    case 2:\n      print('two');\n  }\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "unreachable_switch_default",
+    "name": "Unreachable switch default",
+    "severity": "MAJOR",
+    "description": "<p>This default clause is covered by the previous cases.</p>\n<p>Try removing the default clause, or restructuring the preceding patterns.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a <code>default</code> clause in a <code>switch</code> statement doesn't match anything because all of the matchable values are matched by an earlier <code>case</code> clause.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the values <code>E.e1</code> and <code>E.e2</code> were matched in the preceding cases:</p>\n<pre>\nenum E { e1, e2 }\n\nvoid f(E x) {\n  switch (x) {\n    case E.e1:\n      print('one');\n    case E.e2:\n      print('two');\n    default:\n      print('other');\n  }\n}\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the unnecessary <code>default</code> clause:</p>\n<pre>\nenum E { e1, e2 }\n\nvoid f(E x) {\n  switch (x) {\n    case E.e1:\n      print('one');\n    case E.e2:\n      print('two');\n  }\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "unused_catch_clause",
+    "name": "Unused catch clause",
+    "severity": "MAJOR",
+    "description": "<p>The exception variable '&lt;name&gt;' isn't used, so the 'catch' clause can be removed.</p>\n<p>Try removing the catch clause.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a <code>catch</code> clause is found, and neither the exception parameter nor the optional stack trace parameter are used in the <code>catch</code> block.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because <code>e</code> isn't referenced:</p>\n<pre>\nvoid f() {\n  try {\n    int.parse(';');\n  } on FormatException catch (e) {\n    // ignored\n  }\n}\n</pre>\n<h3>Common fixes</h3>\n<p>Remove the unused <code>catch</code> clause:</p>\n<pre>\nvoid f() {\n  try {\n    int.parse(';');\n  } on FormatException {\n    // ignored\n  }\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "unused_catch_stack",
+    "name": "Unused catch stack",
+    "severity": "MAJOR",
+    "description": "<p>The stack trace variable '&lt;name&gt;' isn't used and can be removed.</p>\n<p>Try removing the stack trace variable, or using it.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when the stack trace parameter in a <code>catch</code> clause isn't referenced within the body of the <code>catch</code> block.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because <code>stackTrace</code> isn't referenced:</p>\n<pre>\nvoid f() {\n  try {\n    // ...\n  } catch (exception, stackTrace) {\n    // ...\n  }\n}\n</pre>\n<h3>Common fixes</h3>\n<p>If you need to reference the stack trace parameter, then add a reference to it. Otherwise, remove it:</p>\n<pre>\nvoid f() {\n  try {\n    // ...\n  } catch (exception) {\n    // ...\n  }\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "unused_element",
+    "name": "Unused element",
+    "severity": "MAJOR",
+    "description": "<p>The declaration '&lt;name&gt;' isn't referenced.</p>\n<p>Try removing the declaration of '&lt;name&gt;'.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a private declaration isn't referenced in the library that contains the declaration. The following kinds of declarations are analyzed: - Private top-level declarations and all of their members - Private members of public declarations</p>\n<p>Not all references to an element will mark it as \"used\": - Assigning a value to a top-level variable (with a standard <code>=</code> assignment, or a null-aware <code>??=</code> assignment) does not count as using it. - Referring to an element in a doc comment reference does not count as using it. - Referring to a class, mixin, or enum on the right side of an <code>is</code> expression does not count as using it.</p>\n<h3>Example</h3>\n<p>Assuming that no code in the library references <code>_C</code>, the following code produces this diagnostic:</p>\n<pre>\nclass _C {}\n</pre>\n<h3>Common fixes</h3>\n<p>If the declaration isn't needed, then remove it.</p>\n<p>If the declaration is intended to be used, then add the code to use it.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "unused_element_parameter",
+    "name": "Unused element parameter",
+    "severity": "MAJOR",
+    "description": "<p>A value for optional parameter '&lt;name&gt;' isn't ever given.</p>\n<p>Try removing the unused parameter.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a value is never passed for an optional parameter declared within a private declaration.</p>\n<h3>Example</h3>\n<p>Assuming that no code in the library passes a value for <code>y</code> in any invocation of <code>_m</code>, the following code produces this diagnostic:</p>\n<pre>\nclass C {\n  void _m(int x, [int? y]) {}\n\n  void n() =&gt; _m(0);\n}\n</pre>\n<h3>Common fixes</h3>\n<p>If the declaration isn't needed, then remove it:</p>\n<pre>\nclass C {\n  void _m(int x) {}\n\n  void n() =&gt; _m(0);\n}\n</pre>\n<p>If the declaration is intended to be used, then add the code to use it.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "unused_field",
+    "name": "Unused field",
+    "severity": "MAJOR",
+    "description": "<p>The value of the field '&lt;fieldName&gt;' isn't used.</p>\n<p>Try removing the field, or using it.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a private field is declared but never read, even if it's written in one or more places.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the field <code>_originalValue</code> isn't read anywhere in the library:</p>\n<pre>\nclass C {\n  final String _originalValue;\n  final String _currentValue;\n\n  C(this._originalValue) : _currentValue = _originalValue;\n\n  String get value =&gt; _currentValue;\n}\n</pre>\n<p>It might appear that the field <code>_originalValue</code> is being read in the initializer (<code>_currentValue = _originalValue</code>), but that is actually a reference to the parameter of the same name, not a reference to the field.</p>\n<h3>Common fixes</h3>\n<p>If the field isn't needed, then remove it.</p>\n<p>If the field was intended to be used, then add the missing code.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "unused_field_from_primary_constructor",
+    "name": "Unused field from primary constructor",
+    "severity": "MAJOR",
+    "description": "<p>The value of the field '&lt;fieldName&gt;' isn't used.</p>\n<p>Try removing the '&lt;keyword&gt;' keyword to avoid declaring a field, or try using the field, or removing it.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a private field is declared in a primary constructor but never read, even if it's written in one or more places.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the field <code>_i</code> isn't read anywhere in the library:</p>\n<pre>\nclass C(final int _i);\n</pre>\n<p>The primary constructor declares a field because the keyword <code>final</code> is used. (Using the <code>var</code> keyword also declares a field.)</p>\n<h3>Common fixes</h3>\n<p>If the parameter is still necessary, but the associated field is not, then remove the <code>final</code> or <code>var</code> keyword:</p>\n<pre>\nclass C(int _i);\n</pre>\n<p>If the parameter is also unnecessary, then remove it (which also removes the associated field).</p>\n<pre>\nclass C {}\n</pre>\n<p>If the field was intended to be used, then add the missing code.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "unused_import",
+    "name": "Unused import",
+    "severity": "MAJOR",
+    "description": "<p>Unused import: '&lt;uriStr&gt;'.</p>\n<p>Try removing the import directive.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when an import isn't needed because none of the names that are imported are referenced within the importing library.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because nothing defined in <code>dart:async</code> is referenced in the library:</p>\n<pre>\nimport 'dart:async';\n\nvoid main() {}\n</pre>\n<h3>Common fixes</h3>\n<p>If the import isn't needed, then remove it.</p>\n<p>If some of the imported names are intended to be used, then add the missing code.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "unused_label",
+    "name": "Unused label",
+    "severity": "MAJOR",
+    "description": "<p>The label '&lt;name&gt;' isn't used.</p>\n<p>Try removing the label, or using it in either a 'break' or 'continue' statement.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a label that isn't used is found.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the label <code>loop</code> isn't referenced anywhere in the method:</p>\n<pre>\nvoid f(int limit) {\n  loop:\n  for (int i = 0; i &lt; limit; i++) {\n    print(i);\n  }\n}\n</pre>\n<h3>Common fixes</h3>\n<p>If the label isn't needed, then remove it:</p>\n<pre>\nvoid f(int limit) {\n  for (int i = 0; i &lt; limit; i++) {\n    print(i);\n  }\n}\n</pre>\n<p>If the label is needed, then use it:</p>\n<pre>\nvoid f(int limit) {\n  loop:\n  for (int i = 0; i &lt; limit; i++) {\n    print(i);\n    if (i != 0) {\n      break loop;\n    }\n  }\n}\n</pre>\n<p>TODO(brianwilkerson): Highlight the identifier without the colon.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "unused_local_variable",
+    "name": "Unused local variable",
+    "severity": "MAJOR",
+    "description": "<p>The value of the local variable '&lt;name&gt;' isn't used.</p>\n<p>Try removing the variable or using it.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a local variable is declared but never read, even if it's written in one or more places.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the value of <code>count</code> is never read:</p>\n<pre>\nvoid main() {\n  int count = 0;\n}\n</pre>\n<h3>Common fixes</h3>\n<p>If the variable isn't needed, then remove it.</p>\n<p>If the variable was intended to be used, then add the missing code.</p>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "unused_result",
+    "name": "Unused result",
+    "severity": "MAJOR",
+    "description": "<p>The value of '&lt;name&gt;' should be used.</p>\n<p>Try using the result by invoking a member, passing it to a function, or returning it from this function.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a function annotated with <code>useResult</code> is invoked, and the value returned by that function isn't used. The value is considered to be used if a member of the value is invoked, if the value is passed to another function, or if the value is assigned to a variable or field.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the invocation of <code>c.a()</code> isn't used, even though the method <code>a</code> is annotated with <code>useResult</code>:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\nclass C {\n  @useResult\n  int a() =&gt; 0;\n\n  int b() =&gt; 0;\n}\n\nvoid f(C c) {\n  c.a();\n}\n</pre>\n<h3>Common fixes</h3>\n<p>If you intended to invoke the annotated function, then use the value that was returned:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\nclass C {\n  @useResult\n  int a() =&gt; 0;\n\n  int b() =&gt; 0;\n}\n\nvoid f(C c) {\n  print(c.a());\n}\n</pre>\n<p>If you intended to invoke a different function, then correct the name of the function being invoked:</p>\n<pre>\nimport 'package:meta/meta.dart';\n\nclass C {\n  @useResult\n  int a() =&gt; 0;\n\n  int b() =&gt; 0;\n}\n\nvoid f(C c) {\n  c.b();\n}\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  },
+  {
+    "key": "unused_shown_name",
+    "name": "Unused shown name",
+    "severity": "MAJOR",
+    "description": "<p>The name &lt;name&gt; is shown, but isn't used.</p>\n<p>Try removing the name from the list of shown members.</p>\n<h3>Description</h3>\n<p>The analyzer produces this diagnostic when a show combinator includes a name that isn't used within the library. Because it isn't referenced, the name can be removed.</p>\n<h3>Example</h3>\n<p>The following code produces this diagnostic because the function <code>max</code> isn't used:</p>\n<pre>\nimport 'dart:math' show min, max;\n\nvar x = min(0, 1);\n</pre>\n<h3>Common fixes</h3>\n<p>Either use the name or remove it:</p>\n<pre>\nimport 'dart:math' show min;\n\nvar x = min(0, 1);\n</pre>",
+    "type": "CODE_SMELL",
+    "debt": "5min",
+    "active": true
+  }
+]
