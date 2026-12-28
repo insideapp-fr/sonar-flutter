@@ -12,8 +12,29 @@
 
 #### Enhancements
 
+- None.
+
+#### Bug Fixes
+
+- None.
+
+
+## 0.7.0
+
+#### Breaking
+
+- None.
+
+#### Experimental
+
+- None.
+
+#### Enhancements
+
 - New `dartanalyzer` rules for the analyzer's own warnings and hints (`dead_code`, `unused_import`, `unused_local_variable`, `deprecated_member_use` ...): 145 rules from the Dart SDK 3.13.7 diagnostics, active in the built-in profile. `dart analyze` reported these findings but SonarQube dropped them, as no rule existed.
 - Four fallback rules (`fallback_lint`, `fallback_hint`, `fallback_warning`, `fallback_error`) take the issues whose diagnostic code the plugin has no rule for (compile errors, codes newer than the rule files), which SonarQube used to drop silently. The code is at the start of the message, and the codes that fell back are logged. `fallback_error` is not activated in the built-in profile (a project analyzed without its dependencies or generated files can have many compile errors): it stays available to activate in your own profile.
+- The newly active rules can raise the number of issues on existing projects, and so affect their quality gates.
+- Update dependencies: snakeyaml 2.7, jsoup 1.24.1, commons-lang3 3.22.0 and sonar-plugin-api 13.11.0.4459 (build version only: the minimum supported SonarQube plugin API version stays 7.9.0).
 
 #### Bug Fixes
 
